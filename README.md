@@ -31,7 +31,7 @@
 
 ## 保留的玩法
 
-- **窗台三叶草田**：每 9 秒长一株，最多 12 株，关掉页面或断网离开也会按真实时间继续长。
+- **窗台三叶草田**：每 9 秒长一株，最多 12 株，关掉页面或断网离开也会按真实时间继续长。手机端从底部「花田」页进入，电脑版仍在首页右侧。
 - **收拾行囊**：干粮只作为旅费；护身符仍会把目的地概率推向稀有和梦境。
 - **旅行**：目的地随机，时长在 30 分钟到 1 天之间随机；到点自动结算。
 - **多图地点**：每个地点有 `images` 数组（当前每地 3 张：原图 + 黄昏/夜晚等变体）；出发时随机抽一张，并锁进这趟行程和明信片。
@@ -122,21 +122,21 @@ cd android
 
 ## 发布新版本
 
-1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.2.0` → `2.3.0`）。
+1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.3.0` → `2.4.0`）。
 2. 本地运行 `npm test` 和 `npm run build:static` 检查。
 3. 提交并推送 `main`：
 
    ```bash
    git add -A
-   git commit -m "release: v2.3.0"
+   git commit -m "release: v2.4.0"
    git push origin main
    ```
 
-4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.3.0` 的 Release：
+4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.4.0` 的 Release：
 
    ```bash
-   git tag v2.3.0
-   git push origin v2.3.0
+   git tag v2.4.0
+   git push origin v2.4.0
    ```
 
 5. 等 Actions 变成绿色：Pages 在线版已经更新，Releases 页面会出现电脑版、手机版、双版本合集和 Android APK。

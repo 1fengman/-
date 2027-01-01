@@ -4,5 +4,8 @@
   "webDir": "dist/mobile",
   "server": {
     "androidScheme": "https"
+  },
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
   }
 }

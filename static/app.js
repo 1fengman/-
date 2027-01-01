@@ -43,7 +43,7 @@
   const LEGACY_STORAGE_KEYS = ["foujie-single-v2"];
   const SEEN_KEY = "foujie-single-last-seen";
   const SOUND_KEY = "foujie-single-sound";
-  const TABS = ["home", "decorate", "journal"];
+  const TABS = ["home", "garden", "decorate", "journal"];
   const edition = window.FOUJIE_EDITION || { key: "single", label: "单机版" };
   const ANDROID_APK_URL = "https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk";
   const SPEECH_LINES = [
@@ -324,6 +324,7 @@
     if (!state.player) return;
     if (state.tab === "journal") view.innerHTML = renderJournal();
     else if (state.tab === "decorate") view.innerHTML = renderDecorate();
+    else if (state.tab === "garden") view.innerHTML = renderGarden();
     else view.innerHTML = renderHome();
     if (options.animate) {
       view.classList.remove("view-enter");
@@ -349,6 +350,10 @@
   function initialTab() {
     const hash = window.location.hash.replace("#", "");
     return TABS.includes(hash) ? hash : "home";
+  }
+
+  function isMobileLayout() {
+    return Boolean(window.matchMedia && window.matchMedia("(max-width: 760px)").matches);
   }
 
   /* ---------------------------------------------------------------------- */
@@ -587,32 +592,13 @@
             ${latestPanelHTML()}
           </aside>
         </section>
-        <section class="home-guide" aria-labelledby="guideTitle">
-          <header class="guide-head">
-            <span class="eyebrow">SINGLE PLAYER · OFFLINE</span>
-            <h2 id="guideTitle">${escapeHTML(petName())}的旅行，是这样出发的</h2>
-          </header>
-          <div class="guide-grid">
-            <article class="guide-card">
-              <span class="guide-icon" aria-hidden="true"><svg class="icon"><use href="#icon-clover"/></svg></span>
-              <span class="guide-step">01 · 旅费</span>
-              <h3>三叶草慢慢攒</h3>
-              <p>窗台每 ${Math.round(state.config.game.gardenRegenMs / 1000)} 秒长一株，最多 ${state.config.game.gardenCapacity} 株；关掉页面也会继续长。收下来的就是${escapeHTML(petName())}的旅费。</p>
-            </article>
-            <article class="guide-card">
-              <span class="guide-icon" aria-hidden="true"><svg class="icon"><use href="#icon-pin"/></svg></span>
-              <span class="guide-step">02 · 路程</span>
-              <h3>半小时到一天，随缘出发</h3>
-              <p>每次出发，目的地和明信片都会随机；旅行时间在半小时到一天之间。护身符只影响目的地的稀有度。</p>
-            </article>
-            <article class="guide-card">
-              <span class="guide-icon" aria-hidden="true"><svg class="icon"><use href="#icon-sparkle"/></svg></span>
-              <span class="guide-step">03 · 立绘</span>
-              <h3>给主角换一身装扮</h3>
-              <p>在「立绘」页给${escapeHTML(petName())}换花环、猫耳、围巾和翅膀。装饰会出现在小屋和明信片里。</p>
-            </article>
-          </div>
-        </section>
+      </div>`;
+  }
+
+  function renderGarden() {
+    return `
+      <div class="garden-page">
+        ${gardenPanelHTML()}
       </div>`;
   }
 
@@ -1584,7 +1570,8 @@
     const tabTarget = event.target.closest("[data-tab]");
     if (tabTarget) {
       event.preventDefault();
-      switchTab(tabTarget.dataset.tab);
+      const tab = tabTarget.id === "cloverPill" && isMobileLayout() ? "garden" : tabTarget.dataset.tab;
+      switchTab(tab);
       return;
     }
     const actionTarget = event.target.closest("[data-action]");
