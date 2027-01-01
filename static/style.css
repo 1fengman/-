@@ -971,6 +971,7 @@ h3 {
 }
 
 .away-scene {
+  --away-card-lift: 31px;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -1035,6 +1036,7 @@ h3 {
   align-self: flex-end;
   width: 100%;
   max-width: 340px;
+  margin-bottom: var(--away-card-lift, 0px);
   padding: 14px 16px 13px;
   border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 18px;
@@ -4495,6 +4497,10 @@ h3 {
     gap: 20px;
   }
 
+  .away-scene {
+    --away-card-lift: 29px;
+  }
+
   .hero-card {
     min-height: 578px;
   }
@@ -4585,6 +4591,10 @@ h3 {
 
   .home-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .away-scene {
+    --away-card-lift: 28px;
   }
 
   .hero-card {
@@ -4928,6 +4938,7 @@ h3 {
   }
 
   .away-scene {
+    --away-card-lift: 25px;
     align-items: stretch;
     gap: 2%;
     padding: 68px 6% 112px 7%;
@@ -5460,6 +5471,7 @@ h3 {
   }
 
   .away-scene {
+    --away-card-lift: 24px;
     padding-top: 62px;
   }
 
