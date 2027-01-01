@@ -460,9 +460,15 @@
           </span>
         </div>
         <div class="away-copy">
-          <span class="speech-bubble speech-bubble--away"><span>${food ? `${food.emoji} 带了${escapeHTML(food.name)}，` : ""}我出发啦，目的地先保密。</span></span>
-          <p class="away-title">目的地还是个秘密</p>
-          <p class="away-sub">${trip.distanceKm ? `这趟路程约 ${Number(trip.distanceKm)} km。` : ""}${charm ? `行囊里还装着${escapeHTML(charm.name)}。` : "这次是轻装出发。"}等她回来，明信片会告诉你答案。</p>
+          <div class="away-note">
+            <span class="away-note-eyebrow">TRAVEL NOTE</span>
+            <p>${food ? `${food.emoji} 带了${escapeHTML(food.name)}，` : ""}我出发啦，目的地先保密。</p>
+          </div>
+          <div class="away-message">
+            <span class="away-message-eyebrow">DESTINATION · ???</span>
+            <p class="away-title">目的地还是个秘密</p>
+            <p class="away-sub">${trip.distanceKm ? `这趟路程约 ${Number(trip.distanceKm)} km。` : ""}${charm ? `行囊里还装着${escapeHTML(charm.name)}。` : "这次是轻装出发。"}等她回来，明信片会告诉你答案。</p>
+          </div>
         </div>
       </div>`;
   }
