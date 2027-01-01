@@ -1,0 +1,8 @@
+{
+  "appId": "com.fengman.foujie",
+  "appName": "旅行否姐",
+  "webDir": "dist/mobile",
+  "server": {
+    "androidScheme": "https"
+  }
+}

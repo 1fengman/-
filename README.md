@@ -9,10 +9,11 @@
 - 入口（选择电脑版 / 手机版）：<https://1fengman.github.io/-/>
 - 电脑版：<https://1fengman.github.io/-/desktop/>
 - 手机版：<https://1fengman.github.io/-/mobile/>
+- Android APK：<https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk>
 - 源码仓库：<https://github.com/1fengman/->
 - 历史安装包：<https://github.com/1fengman/-/releases>
 
-电脑版用 Chrome / Edge 打开后可以安装成桌面 App；手机版用手机浏览器打开后可以添加到主屏幕。两个版本的玩法相同，进度保存在各自的浏览器里。
+电脑版用 Chrome / Edge 打开后可以安装成桌面 App；手机版用手机浏览器打开后可以添加到主屏幕；Android 手机也可以直接下载 APK 安装。iPhone 暂时还是用手机版添加到主屏幕。三个入口玩法相同，进度保存在各自的浏览器或 App 里。
 
 ## 截图
 
@@ -39,6 +40,7 @@
 - **小屋地址**：默认新疆，可手动改地址名和经纬度；只影响明信片路线，不影响旅行时长。
 - **立绘装饰**：头饰、颈饰、背饰三组；目前包括花环、小皇冠、猫耳、贝雷帽、蝴蝶结、小光环、针织围巾、领结、珍珠项链、天使翅膀和小披风。装饰会自动保存，也会出现在小屋和新明信片里。
 - **PWA**：电脑和手机都可以把应用装到桌面/主屏幕，装好后断网也能打开。
+- **Android APK**：提供可直接安装的 APK，安装后和普通 App 一样从桌面打开；APK 与 PWA 存档互相独立。
 
 ## 目录
 
@@ -59,9 +61,13 @@ serve-static.cjs         只用于本机预览，不参与部署
 dist/                    构建产物（不提交），含 desktop/、mobile/ 和入口 index.html
 data/game-data.json      玩法配置源
 test/static.test.js      单机规则测试
+android/                 Capacitor Android 工程（桌面图标、启动图、签名配置）
+assets/                  Android 图标和启动图源文件
+capacitor.config.json    Capacitor App 配置
+tools/make_android_assets.py  生成 Android 图标和启动图源文件
 .github/workflows/
   deploy-pages.yml       推送到 main 后自动测试、构建并部署在线版
-  release.yml            推送 v* 标签后自动打包并发布 GitHub Release
+  release.yml            推送 v* 标签后自动打包网页版和 Android APK，并发布 GitHub Release
 docs/release-guide.md    以后发新版本的详细步骤
 ```
 
@@ -69,15 +75,26 @@ docs/release-guide.md    以后发新版本的详细步骤
 
 ## 运行和构建
 
-需要 Node.js 18.17 或更高版本；没有第三方依赖，不需要 `npm install`。
+只构建网页版需要 Node.js 18.17 或更高版本，仍然不需要 `npm install`。如果要同步 Android 工程或在本地构建 APK，需要 Node.js 20 或更高版本，并先运行 `npm ci` 安装 Capacitor 依赖。
 
 ```bash
+npm ci                   # 安装 Capacitor 依赖（首次或依赖变化时）
 npm run build:static     # 生成 dist/desktop、dist/mobile 和 dist/index.html
 npm run preview          # 用本机静态预览服务器打开
 npm start                # 先构建，再预览
+npm run cap:sync         # 构建网页版并同步到 android/ 工程
 ```
 
 本机预览默认监听 `3000` 端口。也可以直接用浏览器打开 `dist/desktop/index.html` 或 `dist/mobile/index.html`；直接双击文件也能玩，但 PWA 的安装功能需要部署到 HTTPS 静态站点或本机 localhost 后才会开放。
+
+本地构建 Android APK 需要 JDK 21 和 Android SDK（`platforms;android-35`、`build-tools;35.0.0`）。没有签名密钥时可以构建调试包：
+
+```bash
+cd android
+./gradlew assembleDebug       # Windows: gradlew.bat assembleDebug
+```
+
+正式发布包由 GitHub Actions 使用仓库 Secrets 里的固定密钥签名，本机不需要手动签名。签名密钥说明见 [docs/release-guide.md](docs/release-guide.md#android-签名密钥)。
 
 ## 部署到纯静态托管
 
@@ -93,13 +110,15 @@ npm start                # 先构建，再预览
 
 推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会自动构建并更新 GitHub Pages 在线版。
 
-推送 `v*` 标签后，`.github/workflows/release.yml` 会自动构建并上传三个压缩包到 GitHub Releases：
+推送 `v*` 标签后，`.github/workflows/release.yml` 会自动构建网页版和 Android APK，并上传到 GitHub Releases：
 
 - `travel-foujie-desktop-v版本号.zip`：电脑版
 - `travel-foujie-mobile-v版本号.zip`：手机版
 - `travel-foujie-all-v版本号.zip`：双版本合集（含入口页）
+- `travel-foujie-android-v版本号.apk`：Android 安装包
+- `travel-foujie-android.apk`：固定名称的 Android 安装包，始终指向最新版
 
-最新安装包统一在 <https://github.com/1fengman/-/releases> 查看。
+最新安装包统一在 <https://github.com/1fengman/-/releases> 查看；Android 固定下载链接是 <https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk>。
 
 ## 发布新版本
 
@@ -120,7 +139,7 @@ npm start                # 先构建，再预览
    git push origin v2.2.0
    ```
 
-5. 等 Actions 变成绿色：Pages 在线版已经更新，Releases 页面会出现电脑版、手机版和双版本合集三个压缩包。
+5. 等 Actions 变成绿色：Pages 在线版已经更新，Releases 页面会出现电脑版、手机版、双版本合集和 Android APK。
 
 标签名必须是 `v` 加 `package.json` 里的版本号，否则发布工作流会报错；版本号也决定 Service Worker 的缓存版本，发版时务必提升。完整步骤见 [docs/release-guide.md](docs/release-guide.md)。
 
@@ -130,6 +149,7 @@ npm start                # 先构建，再预览
 - 后续换 HTML/CSS/JS 时，只替换静态文件即可；读取旧存档时会补齐缺失字段，数据格式变更时在 `LocalGame.load()` 里做迁移。固定 key 和版本字段需要保留。
 - Service Worker 只缓存页面外壳和资源，不保存进度。`build-static.cjs` 会把 `package.json` 的版本号写进 Service Worker 缓存名，发版时提升版本号即可让浏览器换壳。
 - 存档属于**当前浏览器 + 协议 + 域名 + 端口**。换域名、换浏览器、换设备，或者清理站点数据、清空 localStorage 后，进度不会跟过去；电脑版和手机版部署在同一域名、同一浏览器时共用一份存档。
+- Android APK 使用独立的 App WebView 存档，和浏览器里的 PWA 存档不互通；同一台手机覆盖安装新版本时，只要仍使用同一个签名密钥，APK 内进度会保留。
 - 原联网版的进度保存在 `data/store.json`，不会自动变成单机存档；如果需要迁移，要另外做一次导出/导入。
 
 ## 调整内容
@@ -191,6 +211,7 @@ npm test
 - 替换浏览器或清理站点数据后无法恢复，除非另行做导出备份。
 - 没有图片上传和共享照片库；明信片使用内置插画和目的地文字。
 - 没有账号和密码，名称只在本机生效。
+- APK 仅支持 Android；iPhone 继续使用 PWA 添加到主屏幕。
 
 ## License
 

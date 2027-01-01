@@ -66,7 +66,7 @@ function writeLanding() {
     .eyebrow { color: #a45f3d; font: 700 11px/1.4 ui-sans-serif, system-ui, sans-serif; letter-spacing: .18em; }
     h1 { margin: 10px 0 12px; font-size: clamp(38px, 8vw, 72px); line-height: 1.05; letter-spacing: .04em; }
     p { margin: 0 auto 28px; max-width: 560px; color: #61716a; line-height: 1.85; }
-    .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
     a {
       display: block;
       padding: 26px 22px;
@@ -90,12 +90,13 @@ function writeLanding() {
   <main>
     <span class="eyebrow">SINGLE PLAYER · OFFLINE</span>
     <h1>旅行否姐</h1>
-    <p>不需要登录，也没有广场和好友。选一个版本开始：电脑版适合装到桌面上的独立窗口，手机版适合添加到主屏幕。</p>
+    <p>不需要登录，也没有广场和好友。选一个版本开始：电脑版适合装到桌面上的独立窗口，手机版适合添加到主屏幕，Android 也可以直接下载安装包 APK。</p>
     <div class="cards">
       <a href="./desktop/"><strong>电脑版</strong><span>用 Chrome / Edge 打开，也可以安装成桌面 App。</span></a>
       <a href="./mobile/"><strong>手机版</strong><span>用手机浏览器打开，添加到主屏幕使用。</span></a>
+      <a href="https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk" target="_blank" rel="noopener"><strong>Android APK</strong><span>下载后传到 Android 手机安装；iPhone 请用手机版添加到主屏幕。</span></a>
     </div>
-    <footer>两个版本是同一套单机玩法，进度只保存在当前浏览器里。当前版本 v${appVersion}。</footer>
+    <footer>电脑版、手机版和 Android 安装包是同一套单机玩法，进度只保存在当前设备里。当前版本 v${appVersion}。</footer>
   </main>
 </body>
 </html>`;

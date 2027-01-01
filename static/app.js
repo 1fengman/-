@@ -45,6 +45,7 @@
   const SOUND_KEY = "foujie-single-sound";
   const TABS = ["home", "decorate", "journal"];
   const edition = window.FOUJIE_EDITION || { key: "single", label: "单机版" };
+  const ANDROID_APK_URL = "https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk";
   const SPEECH_LINES = [
     "今天风很软，适合去很远的地方。",
     "小书包收好啦，随时可以出发。",
@@ -1262,8 +1263,14 @@
   /* 安装 App / Service Worker                                              */
   /* ---------------------------------------------------------------------- */
 
+  function isNativeApp() {
+    const capacitor = window.Capacitor;
+    return Boolean(capacitor && typeof capacitor.isNativePlatform === "function" && capacitor.isNativePlatform());
+  }
+
   function isStandaloneMode() {
-    return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+    return isNativeApp()
+      || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
       || window.navigator.standalone === true;
   }
 
@@ -1347,7 +1354,7 @@
           </button>
           <button class="btn btn-ghost" type="button" data-action="close-install">稍后再说</button>
         </div>
-        <p class="install-note">安装完成后，主屏幕上会出现${escapeHTML(petName())}的三叶草图标。想卸载时，像普通 App 一样移除即可。</p>`;
+        <p class="install-note">安装完成后，主屏幕上会出现${escapeHTML(petName())}的三叶草图标。想卸载时，像普通 App 一样移除即可。也可以直接下载 Android 安装包：<a href="${ANDROID_APK_URL}" target="_blank" rel="noopener">下载 APK</a>。</p>`;
     } else if (android && !secure) {
       body = `
         <div class="install-warning">
@@ -1369,7 +1376,7 @@
         <div class="install-actions">
           <button class="btn btn-ghost" type="button" data-action="close-install">知道了</button>
         </div>
-        <p class="install-note">如果暂时没有看到安装选项，刷新页面等几秒后再点一次「安装 App」。</p>`;
+        <p class="install-note">如果暂时没有看到安装选项，刷新页面等几秒后再点一次「安装 App」。也可以直接下载 Android 安装包：<a href="${ANDROID_APK_URL}" target="_blank" rel="noopener">下载 APK</a>。</p>`;
     } else if (!secure) {
       body = `
         <div class="install-warning">
@@ -1475,6 +1482,7 @@
   }
 
   function registerServiceWorker() {
+    if (isNativeApp()) return;
     if (window.location.protocol === "file:") return;
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
     navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(() => {

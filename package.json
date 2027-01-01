@@ -1,6 +1,6 @@
 {
   "name": "travel-foujie",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "旅行否姐单机版：纯静态、离线可用的旅行手账 PWA",
   "scripts": {
@@ -8,7 +8,15 @@
     "preview": "node serve-static.cjs",
     "start": "node build-static.cjs && node serve-static.cjs",
     "test": "node --test test/static.test.js",
+    "cap:sync": "node build-static.cjs && cap sync android",
     "art": "python tools/prepare_art.py"
+  },
+  "dependencies": {
+    "@capacitor/core": "7.6.11"
+  },
+  "devDependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/cli": "7.6.11"
   },
   "engines": {
     "node": ">=18.17"
