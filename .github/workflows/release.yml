@@ -1,0 +1,67 @@
+name: Build release packages
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check tag matches package.json version
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF_NAME#v}"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} 与 package.json 的版本 ${VERSION} 不一致，请先更新 package.json 再打标签。"
+            exit 1
+          fi
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build desktop and mobile editions
+        run: npm run build:static
+
+      - name: Package desktop, mobile and combined editions
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          mkdir -p release-assets
+          (cd dist/desktop && zip -qr "../../release-assets/travel-foujie-desktop-v${VERSION}.zip" .)
+          (cd dist/mobile && zip -qr "../../release-assets/travel-foujie-mobile-v${VERSION}.zip" .)
+          (cd dist && zip -qr "../release-assets/travel-foujie-all-v${VERSION}.zip" .)
+          ls -lh release-assets
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="${GITHUB_REF_NAME}"
+          PAGES_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          NOTES="旅行否姐 ${TAG} 自动构建包。
+
+          - 电脑版：travel-foujie-desktop-v${VERSION}.zip
+          - 手机版：travel-foujie-mobile-v${VERSION}.zip
+          - 双版本合集：travel-foujie-all-v${VERSION}.zip
+
+          在线使用：${PAGES_URL}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-assets/*.zip --clobber
+          else
+            gh release create "$TAG" release-assets/*.zip \
+              --title "旅行否姐 ${TAG}" \
+              --notes "$NOTES"
+          fi

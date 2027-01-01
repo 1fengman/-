@@ -1,0 +1,107 @@
+{
+  "id": "/",
+  "name": "旅行否姐",
+  "short_name": "旅行否姐",
+  "description": "把日子折成机票，让否姐替你看世界。给否姐收拾行囊，送她去远方；她会寄回明信片，还会把旅途分享给广场上的每一位旅人。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#173d33",
+  "theme_color": "#1f473d",
+  "categories": ["games", "lifestyle"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "打开旅人广场",
+      "short_name": "广场",
+      "description": "看看大家刚寄回的明信片",
+      "url": "/#plaza",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "打开旅行手账",
+      "short_name": "手账",
+      "description": "翻翻否姐的明信片和目的地收藏",
+      "url": "/#journal",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "拜访好友小屋",
+      "short_name": "好友",
+      "description": "输入好友码，互相串门看看否姐的小屋",
+      "url": "/#friends",
+      "icons": [
+        {
+          "src": "/assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/assets/screenshots/home-wide.png",
+      "sizes": "960x733",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "旅行否姐的小屋首页"
+    },
+    {
+      "src": "/assets/screenshots/plaza-wide.png",
+      "sizes": "960x733",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "实时同步的旅人广场"
+    },
+    {
+      "src": "/assets/screenshots/friends-wide.png",
+      "sizes": "960x733",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "好友小屋和互访"
+    },
+    {
+      "src": "/assets/screenshots/home-narrow.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "手机上的旅行否姐"
+    }
+  ]
+}

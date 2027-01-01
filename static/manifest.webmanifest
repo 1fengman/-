@@ -1,0 +1,93 @@
+{
+  "id": "./",
+  "name": "旅行否姐 · 单机版",
+  "short_name": "旅行否姐",
+  "description": "旅行否姐单机版：不需要登录，也没有广场和好友。所有进度保存在这台设备上。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "background_color": "#173d33",
+  "theme_color": "#1f473d",
+  "categories": ["games", "lifestyle"],
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "打开小屋",
+      "short_name": "小屋",
+      "description": "回到否姐的小屋，收三叶草、收拾行囊",
+      "url": "./index.html#home",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "立绘装饰",
+      "short_name": "立绘",
+      "description": "给否姐换头饰、颈饰和背饰",
+      "url": "./index.html#decorate",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "打开旅行手账",
+      "short_name": "手账",
+      "description": "翻看明信片、目的地和纪念品",
+      "url": "./index.html#journal",
+      "icons": [
+        {
+          "src": "assets/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "assets/screenshots/home-wide.png",
+      "sizes": "960x733",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "旅行否姐的小屋首页"
+    },
+    {
+      "src": "assets/screenshots/home-narrow.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "手机上的旅行否姐"
+    }
+  ]
+}

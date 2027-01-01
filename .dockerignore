@@ -1,0 +1,12 @@
+node_modules
+.git
+.gitignore
+docs
+tools
+test
+data/store.json
+data/store.json.*
+data/uploads
+README.md
+start.bat
+*.log

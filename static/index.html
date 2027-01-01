@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f473d">
+  <meta name="application-name" content="旅行否姐">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="旅行否姐">
+  <meta name="description" content="旅行否姐单机版：不需要登录，也没有广场和好友。给否姐收拾行囊、送她去远方，等她寄回明信片和纪念品。所有进度都保存在这台设备上。">
+  <title>旅行否姐 · 单机版</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <!-- 图标库：整页复用，避免重复写 SVG -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-clover" viewBox="0 0 24 24">
+      <g fill="currentColor">
+        <path d="M12 12C8.6 9.7 8.6 4.6 12 3C15.4 4.6 15.4 9.7 12 12Z"/>
+        <path d="M12 12C8.6 9.7 8.6 4.6 12 3C15.4 4.6 15.4 9.7 12 12Z" transform="rotate(90 12 12)"/>
+        <path d="M12 12C8.6 9.7 8.6 4.6 12 3C15.4 4.6 15.4 9.7 12 12Z" transform="rotate(180 12 12)"/>
+        <path d="M12 12C8.6 9.7 8.6 4.6 12 3C15.4 4.6 15.4 9.7 12 12Z" transform="rotate(270 12 12)"/>
+      </g>
+      <path d="M12 12C12 16 11 19 9 21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-house" viewBox="0 0 24 24">
+      <path d="M3.5 11.2L12 4l8.5 7.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5.6 10.2V20h12.8v-9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M9.8 20v-5.3h4.4V20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-book" viewBox="0 0 24 24">
+      <path d="M4 5.2C6.8 4.2 9.4 4.4 12 5.8V19c-2.6-1.4-5.2-1.6-8-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M20 5.2C17.2 4.2 14.6 4.4 12 5.8V19c2.6-1.4 5.2-1.6 8-.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M7 8.1c1.2 0 2.3.2 3.4.7M7 11.2c1.2 0 2.3.2 3.4.7M13.6 8.8c1.1-.5 2.2-.7 3.4-.7M13.6 11.9c1.1-.5 2.2-.7 3.4-.7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".75"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+      <path d="M4.5 12h14M13 6.5l5.5 5.5-5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M15.2 9c1.1 1.6 1.1 4.4 0 6M17.7 6.7c2.3 2.8 2.3 7.8 0 10.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24">
+      <path d="M4 9.5h3.2L12 5.4v13.2l-4.8-4.1H4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M12 7.5V12l3.1 1.9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-sparkle" viewBox="0 0 24 24">
+      <path d="M12 3.5c.7 4.3 2.7 6.3 7 7-4.3.7-6.3 2.7-7 7-.7-4.3-2.7-6.3-7-7 4.3-.7 6.3-2.7 7-7Z" fill="currentColor"/>
+      <path d="M18.3 15.2c.3 1.8 1.1 2.6 2.9 2.9-1.8.3-2.6 1.1-2.9 2.9-.3-1.8-1.1-2.6-2.9-2.9 1.8-.3 2.6-1.1 2.9-2.9Z" fill="currentColor" opacity=".72"/>
+    </symbol>
+    <symbol id="icon-pin" viewBox="0 0 24 24">
+      <path d="M12 21s6.5-5.6 6.5-10.6A6.5 6.5 0 0 0 5.5 10.4C5.5 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <circle cx="12" cy="10.2" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="icon-install" viewBox="0 0 24 24">
+      <rect x="6" y="2.9" width="12" height="18.2" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 7.6v6.2M9.4 11.4L12 14l2.6-2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M10.4 18h3.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-share" viewBox="0 0 24 24">
+      <path d="M12 15V3.4M8.2 7L12 3.2 15.8 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6.2 11.2H4.5v8.6h15v-8.6h-1.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8.2" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M4.8 20c.7-3.8 3.5-6 7.2-6s6.5 2.2 7.2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <header class="topbar">
+      <button class="brand" type="button" data-tab="home" aria-label="旅行否姐 · 回到小屋">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-clover"/></svg></span>
+        <span class="brand-copy">
+          <strong>旅行否姐</strong>
+          <small>FOUJIE'S LITTLE JOURNEYS</small>
+        </span>
+      </button>
+
+      <nav class="tabs" aria-label="主导航">
+        <button class="tab is-active" type="button" data-tab="home" aria-current="page" aria-label="小屋" title="小屋">
+          <svg class="icon" aria-hidden="true"><use href="#icon-house"/></svg><span>小屋</span>
+        </button>
+        <button class="tab" type="button" data-tab="decorate" aria-label="立绘装饰" title="立绘装饰">
+          <svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg><span>立绘</span>
+        </button>
+        <button class="tab" type="button" data-tab="journal" aria-label="手账" title="手账">
+          <svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg><span>手账</span>
+        </button>
+      </nav>
+
+      <div class="toolbar">
+        <button class="icon-btn account-btn is-signed-in" id="profileButton" type="button" data-action="open-profile" aria-label="本地设置和改名" aria-haspopup="dialog" title="本地设置">
+          <svg class="icon" aria-hidden="true"><use href="#icon-user"/></svg>
+          <span class="account-label" id="profileLabel">旅人</span>
+        </button>
+        <button class="icon-btn install-btn" id="installButton" type="button" data-action="open-install" aria-label="安装旅行否姐 App" aria-haspopup="dialog" title="把否姐装成 App">
+          <svg class="icon" aria-hidden="true"><use href="#icon-install"/></svg>
+          <span class="install-label">安装 App</span>
+        </button>
+        <button class="clover-pill" id="cloverPill" type="button" data-tab="home" title="三叶草是这里的旅费，去窗台收一些吧">
+          <svg class="icon" aria-hidden="true"><use href="#icon-clover"/></svg>
+          <span id="cloverCount">0</span>
+        </button>
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="关闭音效" title="音效开关">
+          <svg class="icon" aria-hidden="true"><use id="soundIcon" href="#icon-volume"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="view" id="view" tabindex="-1"></main>
+  </div>
+
+  <!-- 手机端底部导航 -->
+  <nav class="mobile-tabs" aria-label="主导航">
+    <button class="tab is-active" type="button" data-tab="home">
+      <svg class="icon" aria-hidden="true"><use href="#icon-house"/></svg><span>小屋</span>
+    </button>
+    <button class="tab" type="button" data-tab="decorate">
+      <svg class="icon" aria-hidden="true"><use href="#icon-sparkle"/></svg><span>立绘</span>
+    </button>
+    <button class="tab" type="button" data-tab="journal">
+      <svg class="icon" aria-hidden="true"><use href="#icon-book"/></svg><span>手账</span>
+    </button>
+  </nav>
+
+  <!-- 行囊弹窗 -->
+  <dialog class="dialog" id="packDialog" aria-labelledby="packTitle">
+    <div class="modal-card pack-card" id="packCard"></div>
+  </dialog>
+
+  <!-- 归来 / 明信片弹窗 -->
+  <dialog class="dialog" id="returnDialog" aria-labelledby="returnTitle">
+    <div class="modal-card return-card" id="returnCard"></div>
+  </dialog>
+
+  <!-- 安装说明 -->
+  <dialog class="dialog" id="installDialog" aria-labelledby="installTitle">
+    <div class="modal-card install-card" id="installCard"></div>
+  </dialog>
+
+  <!-- 本地设置：名字、小屋地址 -->
+  <dialog class="dialog" id="profileDialog" aria-labelledby="profileTitle">
+    <div class="modal-card home-card profile-card" id="profileCard"></div>
+  </dialog>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- 首屏加载动画；本地数据就绪后淡出 -->
+  <div class="boot-screen" id="bootScreen" role="status" aria-live="polite">
+    <div class="boot-glow" aria-hidden="true"></div>
+    <div class="boot-inner">
+      <div class="boot-art">
+        <span class="boot-sun" aria-hidden="true"></span>
+        <img src="assets/1798634192713.png" alt="否姐站在小屋门口" draggable="false">
+        <span class="boot-plant" aria-hidden="true"></span>
+      </div>
+      <div class="boot-copy">
+        <span class="boot-eyebrow">FOUJIE'S LITTLE JOURNEYS</span>
+        <h1>旅行否姐</h1>
+        <p>正在打开本机手账…</p>
+        <div class="boot-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="padding:24px;text-align:center">需要开启 JavaScript 才能打开这本单机旅行手账。</p>
+  </noscript>
+
+  <script src="game-data.js" defer></script>
+  <script src="scenes.js" defer></script>
+  <script src="decorations.js" defer></script>
+  <script src="engine.js" defer></script>
+  <script src="edition.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

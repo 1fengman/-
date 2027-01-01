@@ -1,0 +1,25 @@
+{
+  "name": "travel-foujie",
+  "version": "2.1.0",
+  "private": true,
+  "description": "旅行否姐单机版：纯静态、离线可用的旅行手账 PWA",
+  "scripts": {
+    "build:static": "node build-static.cjs",
+    "preview": "node serve-static.cjs",
+    "start": "node build-static.cjs && node serve-static.cjs",
+    "test": "node --test test/static.test.js",
+    "art": "python tools/prepare_art.py"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "keywords": [
+    "game",
+    "travel-frog",
+    "single-player",
+    "offline",
+    "pwa",
+    "vanilla-js"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,232 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" role="img" aria-label="否姐的小屋：拱形窗外是傍晚的湖山，屋里铺着暖色地毯">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8eedc"/>
+      <stop offset="0.55" stop-color="#f2e4cd"/>
+      <stop offset="1" stop-color="#e9d6b8"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cfa779"/>
+      <stop offset="1" stop-color="#ae7e53"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4b986"/>
+      <stop offset="0.42" stop-color="#f6d5b0"/>
+      <stop offset="0.72" stop-color="#d5d9c4"/>
+      <stop offset="1" stop-color="#8fb9b3"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#fff3c9" stop-opacity="0.95"/>
+      <stop offset="0.45" stop-color="#ffe3a7" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#ffe3a7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8eaa9d"/>
+      <stop offset="1" stop-color="#6e9188"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6f9584"/>
+      <stop offset="1" stop-color="#3f6b5e"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b7d4c8"/>
+      <stop offset="1" stop-color="#7faeab"/>
+    </linearGradient>
+    <linearGradient id="curtain" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff8ea"/>
+      <stop offset="0.5" stop-color="#f3e4ce"/>
+      <stop offset="1" stop-color="#dcc5a5"/>
+    </linearGradient>
+    <linearGradient id="curtainRight" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff8ea"/>
+      <stop offset="0.5" stop-color="#f3e4ce"/>
+      <stop offset="1" stop-color="#dcc5a5"/>
+    </linearGradient>
+    <linearGradient id="warmFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe7b8" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ffe7b8" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="rug" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#d99472"/>
+      <stop offset="1" stop-color="#c77c5c"/>
+    </radialGradient>
+    <clipPath id="windowClip">
+      <path d="M 522 540 L 522 250 A 178 178 0 0 1 878 250 L 878 540 Z"/>
+    </clipPath>
+    <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <!-- 墙面与地板 -->
+  <rect width="1000" height="760" fill="url(#wall)"/>
+  <path d="M0 0H1000V140C760 190 320 120 0 205Z" fill="#fff7e8" opacity="0.32"/>
+  <rect y="566" width="1000" height="194" fill="url(#floor)"/>
+  <g stroke="#9b6f48" stroke-opacity="0.28" stroke-width="2">
+    <path d="M0 612H1000M0 670H1000M0 734H1000"/>
+    <path d="M160 568V612M420 568V612M760 568V612M240 612V670M610 612V670M880 612V670M100 670V734M500 670V734M820 670V734"/>
+  </g>
+  <rect y="546" width="1000" height="24" fill="#ead7b9"/>
+  <rect y="546" width="1000" height="5" fill="#fff8eb" opacity="0.75"/>
+  <rect y="566" width="1000" height="7" fill="#8a6748" opacity="0.27"/>
+
+  <!-- 墙上的旅行画 -->
+  <g transform="rotate(-2.5 165 190)">
+    <rect x="73" y="105" width="188" height="214" rx="7" fill="#7b563b" opacity="0.18"/>
+    <rect x="68" y="96" width="188" height="214" rx="7" fill="#ddbd90"/>
+    <rect x="82" y="110" width="160" height="186" rx="3" fill="#fffaf0"/>
+    <rect x="96" y="124" width="132" height="158" rx="2" fill="#c7ddd4"/>
+    <circle cx="190" cy="168" r="22" fill="#efb561"/>
+    <path d="M96 246L142 176L174 220L202 190L228 230V282H96Z" fill="#6f9785"/>
+    <path d="M96 258L155 214L198 244L228 232V282H96Z" fill="#447366"/>
+    <path d="M96 256C132 248 184 252 228 244V282H96Z" fill="#9bc3b7" opacity="0.75"/>
+    <circle cx="143" cy="161" r="5" fill="#fff7e9" opacity="0.75"/>
+  </g>
+  <g transform="rotate(3.5 330 190)">
+    <rect x="284" y="128" width="104" height="128" rx="5" fill="#7b563b" opacity="0.16"/>
+    <rect x="279" y="122" width="104" height="128" rx="5" fill="#deb98c"/>
+    <rect x="289" y="132" width="84" height="108" rx="2" fill="#fffaf0"/>
+    <rect x="298" y="141" width="66" height="90" rx="2" fill="#e9d9b8"/>
+    <path d="M331 218C314 194 310 167 337 151C350 176 348 198 331 218Z" fill="#7a9d78"/>
+    <path d="M331 214C330 190 331 166 337 153" fill="none" stroke="#4e7658" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M330 185C319 181 312 171 310 160M334 197C344 191 349 182 350 170" fill="none" stroke="#4e7658" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 窗框与窗外风景 -->
+  <ellipse cx="700" cy="560" rx="225" ry="26" fill="#7e5e42" opacity="0.14" filter="url(#softBlur)"/>
+  <path d="M 492 543 L 492 250 A 208 208 0 0 1 908 250 L 908 543 Z" fill="#d1ba9b" opacity="0.55"/>
+  <path d="M 500 540 L 500 250 A 200 200 0 0 1 900 250 L 900 540 Z" fill="#fbf4e7" stroke="#eddfc9" stroke-width="12"/>
+  <g clip-path="url(#windowClip)">
+    <rect x="500" y="50" width="420" height="500" fill="url(#sky)"/>
+    <circle cx="790" cy="222" r="116" fill="url(#sunGlow)"/>
+    <circle cx="790" cy="222" r="43" fill="#ffdf9e"/>
+    <circle cx="790" cy="222" r="35" fill="#ffe8b2" opacity="0.9"/>
+    <g fill="#fff8ec" opacity="0.72">
+      <ellipse cx="625" cy="176" rx="61" ry="16"/>
+      <ellipse cx="667" cy="162" rx="42" ry="17"/>
+      <ellipse cx="585" cy="168" rx="34" ry="12"/>
+      <ellipse cx="832" cy="143" rx="52" ry="13"/>
+      <ellipse cx="866" cy="132" rx="34" ry="12"/>
+    </g>
+    <path d="M500 354C558 312 609 324 649 350C692 326 728 337 760 356C802 317 850 314 920 354V545H500Z" fill="url(#hillBack)"/>
+    <path d="M500 402C574 362 630 374 676 395C727 363 776 374 819 401C860 378 894 386 920 400V545H500Z" fill="url(#hillFront)"/>
+    <path d="M500 433C590 403 656 430 710 438C772 418 833 424 920 449V545H500Z" fill="url(#water)"/>
+    <g fill="none" stroke="#e5f0e4" stroke-linecap="round" opacity="0.55">
+      <path d="M588 468H665" stroke-width="3"/>
+      <path d="M706 486H782" stroke-width="2.5"/>
+      <path d="M600 494H652" stroke-width="2"/>
+      <path d="M791 458H848" stroke-width="2.5"/>
+      <path d="M540 513H611" stroke-width="2"/>
+    </g>
+    <g fill="#fffbe9">
+      <path d="M750 306q7-7 14 0q7-7 14 0" fill="none" stroke="#fffbe9" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M610 287q5-5 10 0q5-5 10 0" fill="none" stroke="#fffbe9" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <path d="M547 450L548 420L568 431L548 444Z" fill="#fff6e4" opacity="0.86"/>
+    <path d="M547 449L565 439L565 448Z" fill="#d59362" opacity="0.85"/>
+    <rect x="500" y="50" width="420" height="500" fill="#fff4d6" opacity="0.08"/>
+  </g>
+  <!-- 窗棂 -->
+  <g fill="none" stroke="#fcf7ed" stroke-width="9" opacity="0.98">
+    <path d="M700 73V540"/>
+    <path d="M522 330H878"/>
+  </g>
+  <g fill="none" stroke="#d8c6ad" stroke-width="2" opacity="0.8">
+    <path d="M700 73V540"/>
+    <path d="M522 330H878"/>
+  </g>
+  <path d="M 522 540 L 522 250 A 178 178 0 0 1 878 250 L 878 540" fill="none" stroke="#fffaf0" stroke-width="12"/>
+  <path d="M 522 540 L 522 250 A 178 178 0 0 1 878 250 L 878 540" fill="none" stroke="#d5c0a3" stroke-width="2.5" opacity="0.8"/>
+
+  <!-- 窗帘杆 -->
+  <rect x="448" y="57" width="512" height="11" rx="5.5" fill="#8d6647"/>
+  <circle cx="447" cy="62.5" r="11" fill="#a67b56"/>
+  <circle cx="961" cy="62.5" r="11" fill="#a67b56"/>
+  <g fill="#f8eedb">
+    <rect x="486" y="62" width="13" height="24" rx="4"/>
+    <rect x="526" y="62" width="13" height="24" rx="4"/>
+    <rect x="566" y="62" width="13" height="24" rx="4"/>
+    <rect x="826" y="62" width="13" height="24" rx="4"/>
+    <rect x="866" y="62" width="13" height="24" rx="4"/>
+    <rect x="906" y="62" width="13" height="24" rx="4"/>
+  </g>
+
+  <!-- 窗帘 -->
+  <path d="M 462 72H578C570 140 558 202 562 270C567 351 533 424 550 552H452C470 444 497 362 480 278C464 194 471 132 462 72Z" fill="url(#curtain)"/>
+  <path d="M 470 92C495 170 500 242 489 322C479 402 472 476 478 548" fill="none" stroke="#c7ad8a" stroke-width="3" opacity="0.45"/>
+  <path d="M 522 94C526 180 512 268 521 352C528 430 513 492 518 548" fill="none" stroke="#c7ad8a" stroke-width="3" opacity="0.38"/>
+  <path d="M 559 92C553 170 546 257 548 326" fill="none" stroke="#fffaf0" stroke-width="5" opacity="0.5"/>
+  <path d="M 838 74H944C934 145 923 205 932 280C942 365 903 438 918 552H832C847 453 826 373 844 284C860 202 844 137 838 74Z" fill="url(#curtainRight)"/>
+  <path d="M 910 94C895 174 893 252 907 334C918 404 913 482 899 548" fill="none" stroke="#c7ad8a" stroke-width="3" opacity="0.45"/>
+  <path d="M 873 94C874 177 884 263 872 352C864 423 877 492 868 548" fill="none" stroke="#c7ad8a" stroke-width="3" opacity="0.38"/>
+  <!-- 窗帘束带 -->
+  <path d="M 482 392C505 405 534 407 557 394" fill="none" stroke="#d99b68" stroke-width="11" stroke-linecap="round"/>
+  <path d="M 841 396C865 409 893 407 918 392" fill="none" stroke="#d99b68" stroke-width="11" stroke-linecap="round"/>
+
+  <!-- 窗台 -->
+  <rect x="478" y="527" width="444" height="24" rx="8" fill="#f7ecda"/>
+  <rect x="478" y="543" width="444" height="12" rx="6" fill="#c2a786"/>
+  <rect x="500" y="528" width="400" height="5" fill="#fffaf0" opacity="0.8"/>
+
+  <!-- 窗台绿植 -->
+  <g transform="translate(590 465)">
+    <ellipse cx="22" cy="63" rx="29" ry="6" fill="#6d5139" opacity="0.2"/>
+    <path d="M4 34H42L37 62C35 67 11 67 9 62Z" fill="#d79062"/>
+    <path d="M4 34H42L40 42H6Z" fill="#e9aa7c"/>
+    <g fill="#5f8a68">
+      <path d="M23 36C18 19 7 12 1 6C14 5 24 13 25 31Z"/>
+      <path d="M24 35C27 15 36 5 45 0C43 15 36 27 27 37Z"/>
+      <path d="M25 33C31 21 42 17 51 17C44 27 36 34 28 37Z" fill="#789c73"/>
+      <path d="M21 33C15 23 5 21 0 22C7 29 13 33 20 36Z" fill="#789c73"/>
+      <path d="M25 32C25 18 26 6 23 0C30 8 31 20 29 33Z" fill="#476f56"/>
+    </g>
+  </g>
+
+  <!-- 窗台的书与小杯子 -->
+  <g transform="translate(772 480)">
+    <rect x="0" y="28" width="66" height="11" rx="3" fill="#c66c4c"/>
+    <rect x="6" y="18" width="54" height="11" rx="3" fill="#e0b45f"/>
+    <rect x="11" y="8" width="46" height="11" rx="3" fill="#5d8a86"/>
+    <path d="M13 12H50M15 22H52" stroke="#fff7e6" stroke-width="1.5" opacity="0.7"/>
+    <g transform="translate(80 12)">
+      <rect x="0" y="9" width="23" height="25" rx="5" fill="#f7f0e1"/>
+      <path d="M23 16C34 16 34 28 23 28" fill="none" stroke="#f7f0e1" stroke-width="4"/>
+      <ellipse cx="11" cy="10" rx="11" ry="4" fill="#8e6c4e"/>
+      <path d="M7 3C4 0 8 -2 6 -6M14 2C11 -1 15 -3 13 -7" fill="none" stroke="#cdb596" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+    </g>
+  </g>
+  <g transform="translate(520 512)">
+    <rect x="0" y="0" width="32" height="26" rx="6" fill="#e8c98e"/>
+    <path d="M0 9H32" stroke="#c48e57" stroke-width="3"/>
+  </g>
+
+  <!-- 从窗外落进来的光 -->
+  <path d="M548 552L880 552L995 760H188Z" fill="url(#warmFloor)" opacity="0.65"/>
+
+  <!-- 地毯 -->
+  <ellipse cx="438" cy="680" rx="330" ry="64" fill="#7e5b3e" opacity="0.18"/>
+  <ellipse cx="438" cy="672" rx="322" ry="61" fill="url(#rug)"/>
+  <ellipse cx="438" cy="672" rx="276" ry="45" fill="none" stroke="#f2d4b5" stroke-width="3" stroke-dasharray="3 16" stroke-linecap="round" opacity="0.8"/>
+  <ellipse cx="438" cy="672" rx="206" ry="29" fill="none" stroke="#f2d4b5" stroke-width="2.5" opacity="0.5"/>
+  <path d="M 267 670C315 635 396 622 466 626C548 631 610 648 618 670C610 693 543 708 456 709C365 709 296 694 267 670Z" fill="#c27b59" opacity="0.35"/>
+
+  <!-- 地上的小行李 -->
+  <g transform="translate(700 600) rotate(7)">
+    <ellipse cx="47" cy="95" rx="55" ry="10" fill="#6d4d31" opacity="0.24"/>
+    <rect x="0" y="0" width="94" height="90" rx="16" fill="#dba269"/>
+    <rect x="0" y="0" width="94" height="90" rx="16" fill="none" stroke="#b77b49" stroke-width="4"/>
+    <rect x="13" y="14" width="68" height="7" rx="3.5" fill="#f3cf9e" opacity="0.7"/>
+    <path d="M65 3H77" stroke="#8d613e" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="71" cy="4" r="6" fill="none" stroke="#8d613e" stroke-width="4"/>
+    <rect x="34" y="38" width="26" height="34" rx="5" fill="#f0c98f"/>
+    <rect x="41" y="35" width="12" height="8" rx="3" fill="#b27846"/>
+    <path d="M0 62H94" stroke="#b77b49" stroke-width="3" opacity="0.7"/>
+    <circle cx="24" cy="90" r="8" fill="#5f4631"/>
+    <circle cx="70" cy="90" r="8" fill="#5f4631"/>
+    <circle cx="24" cy="90" r="3" fill="#c9a87d"/>
+    <circle cx="70" cy="90" r="3" fill="#c9a87d"/>
+  </g>
+
+  <!-- 边角暖光 -->
+  <circle cx="50" cy="700" r="200" fill="#ffdfae" opacity="0.1" filter="url(#softBlur)"/>
+</svg>

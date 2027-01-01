@@ -1,0 +1,403 @@
+/*
+ * 单机版补充样式。
+ * 这里只放静态版新增的立绘装饰、本地设置和角色叠层；
+ * 基础视觉沿用上一版已经做好的纸张、卡片和响应式样式。
+ */
+
+.paper-grain,
+.boot-screen::after {
+  background-image: url("assets/paper.svg");
+}
+
+/* -------------------------------------------------------------------------- */
+/* 角色与立绘装饰                                                             */
+/* -------------------------------------------------------------------------- */
+
+.character-doll {
+  position: relative;
+  aspect-ratio: 569 / 752;
+  pointer-events: none;
+  user-select: none;
+}
+
+.character-doll .doll-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.deco-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.deco-back {
+  z-index: 0;
+}
+
+.deco-front {
+  z-index: 2;
+}
+
+.deco-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.character-doll--home {
+  position: absolute;
+  left: 8%;
+  bottom: 18%;
+  z-index: 2;
+  height: 74%;
+  max-height: 475px;
+  filter: drop-shadow(0 22px 15px rgba(48, 34, 19, 0.25));
+  animation: floaty 5.8s ease-in-out infinite;
+}
+
+.character-doll--pc {
+  position: absolute;
+  right: 5%;
+  bottom: -1.5%;
+  z-index: 2;
+  height: 58%;
+  filter: drop-shadow(0 9px 8px rgba(28, 27, 19, 0.28));
+}
+
+.character-doll--latest {
+  position: absolute;
+  right: 5%;
+  bottom: -2%;
+  z-index: 2;
+  height: 73%;
+  filter: drop-shadow(0 8px 8px rgba(28, 28, 20, 0.26));
+}
+
+.character-doll--decorate {
+  position: relative;
+  z-index: 2;
+  width: min(290px, 72%);
+  margin: 0 auto;
+  filter: drop-shadow(0 20px 17px rgba(48, 34, 19, 0.25));
+}
+
+.pc-recipient {
+  margin: 0 0 8px;
+  color: var(--terracotta-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 立绘装饰页                                                                 */
+/* -------------------------------------------------------------------------- */
+
+.decorate-page {
+  padding-top: 26px;
+}
+
+.decorate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.decorate-stage-panel {
+  padding: 18px;
+}
+
+.decorate-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 540px;
+  overflow: hidden;
+  border: 1px solid rgba(31, 71, 61, 0.09);
+  border-radius: 22px;
+  background:
+    radial-gradient(360px 300px at 50% 30%, rgba(255, 251, 236, 0.66), transparent 70%),
+    url("assets/room.svg") center / cover no-repeat;
+  isolation: isolate;
+}
+
+.decorate-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 250, 240, 0.1), rgba(38, 48, 38, 0.24));
+}
+
+.decorate-stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  z-index: 1;
+  width: 48%;
+  height: 8%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(44, 32, 20, 0.34), transparent 70%);
+  filter: blur(7px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.decorate-stage .character-doll {
+  position: relative;
+  z-index: 2;
+}
+
+.decorate-stage-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 5px 0;
+}
+
+.decorate-stage-copy {
+  min-width: 0;
+}
+
+.decorate-stage-copy strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--forest-deep);
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.decorate-stage-copy span {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.decorate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.deco-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deco-group {
+  padding: 18px;
+}
+
+.deco-group .section-head {
+  margin-bottom: 12px;
+}
+
+.deco-group .section-head h2 {
+  font-size: 24px;
+}
+
+.deco-group .section-head p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.deco-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.deco-option {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 82px;
+  min-height: 74px;
+  padding: 9px 10px;
+  border: 1.5px solid rgba(45, 67, 55, 0.11);
+  border-radius: 15px;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, 0.34);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease-out);
+}
+
+.deco-option:hover {
+  border-color: rgba(31, 71, 61, 0.25);
+  background: rgba(255, 255, 255, 0.66);
+  transform: translateY(-1px);
+}
+
+.deco-option.is-selected {
+  border-color: var(--forest-2);
+  color: var(--forest-deep);
+  background: #fffaf0;
+  box-shadow: 0 8px 18px rgba(45, 67, 55, 0.12);
+}
+
+.deco-option-emoji {
+  display: grid;
+  place-items: center;
+  min-height: 26px;
+  font-size: 21px;
+  line-height: 1;
+}
+
+.deco-option-name {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.deco-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.deco-summary span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--forest);
+  background: rgba(31, 71, 61, 0.07);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 本地设置                                                                   */
+/* -------------------------------------------------------------------------- */
+
+#profileDialog {
+  width: min(580px, calc(100vw - 32px));
+}
+
+.profile-card {
+  padding: 30px;
+  background:
+    radial-gradient(520px 280px at 94% 0%, rgba(228, 180, 95, 0.14), transparent 68%),
+    linear-gradient(140deg, #fffaf0 0%, #f6ecdc 100%);
+}
+
+.profile-section {
+  margin-top: 18px;
+  padding-top: 17px;
+  border-top: 1px dashed rgba(45, 67, 55, 0.16);
+}
+
+.profile-section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.profile-section-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 11px;
+}
+
+.profile-section-head h3 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.profile-section-head span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.profile-name-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.profile-name-grid .home-field {
+  margin-top: 0;
+}
+
+.profile-card > .home-field {
+  margin-top: 13px;
+}
+
+.profile-foot {
+  margin: 13px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.profile-card .home-current {
+  margin-top: 10px;
+}
+
+.profile-card .home-actions {
+  justify-content: flex-end;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 响应式                                                                     */
+/* -------------------------------------------------------------------------- */
+
+@media (max-width: 980px) {
+  .decorate-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .decorate-stage {
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 760px) {
+  .decorate-page {
+    padding-top: 18px;
+  }
+
+  .decorate-stage {
+    min-height: 400px;
+  }
+
+  .decorate-stage-bar {
+    flex-direction: column;
+  }
+
+  .decorate-actions {
+    justify-content: flex-start;
+  }
+
+  .profile-name-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-card {
+    padding: 24px;
+  }
+}
