@@ -101,6 +101,7 @@
     pack: { foodId: null, charmId: null, submitting: false },
     profileForm: { name: "", petName: "", homeName: "", latitude: "", longitude: "", busy: false, error: "" },
     currentReturnId: null,
+    returnViewStale: false,
     lastSeenCardId: safeGet(SEEN_KEY) || null,
     soundEnabled: safeGet(SOUND_KEY) !== "off",
     lastRelativeUpdate: 0,
@@ -345,6 +346,7 @@
 
   function renderView(options = {}) {
     if (!state.player) return;
+    state.returnViewStale = false;
     if (state.tab === "journal") view.innerHTML = renderJournal();
     else if (state.tab === "decorate") view.innerHTML = renderDecorate();
     else if (state.tab === "garden") view.innerHTML = renderGarden();
@@ -1319,9 +1321,12 @@
     if (!arrival) return false;
     persistGame();
     if (packDialog.open) packDialog.close();
-    updateHeader();
-    renderView();
     showReturn(arrival.card);
+    if (returnDialog.open) {
+      state.returnViewStale = true;
+    } else {
+      renderView();
+    }
     return true;
   }
 
@@ -1365,6 +1370,7 @@
 
   function updateDynamicUI() {
     if (!state.player) return;
+    if (document.querySelector("dialog[open]")) return;
     updateGardenUI();
     updateTripUI();
   }
@@ -1733,6 +1739,7 @@
     returnDialog.addEventListener("close", () => {
       markCardSeen(state.currentReturnId || returnCard.dataset.cardId);
       state.currentReturnId = null;
+      if (state.returnViewStale) renderView();
     });
 
     soundToggle.addEventListener("click", () => {
