@@ -31,7 +31,8 @@
   const config = window.FOUJIE_CONFIG;
   const Engine = window.FoujieEngine;
   const Decorations = window.FoujieDecorations;
-  if (!config || !Engine || !window.Scenes || !Decorations) {
+  const Characters = window.FoujieCharacters;
+  if (!config || !Engine || !window.Scenes || !Decorations || !Characters) {
     const bootCopy = $("#bootScreen .boot-copy p");
     if (bootCopy) bootCopy.textContent = "本机脚本没有加载完整，请重新打开页面。";
     return;
@@ -107,6 +108,7 @@
   };
 
   let deferredInstallPrompt = null;
+  let decorationPersistTimer = null;
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, (character) => ({
@@ -285,15 +287,36 @@
     return lines[seed];
   }
 
+  function currentCharacter() {
+    return Characters.byId(state.player?.characterId);
+  }
+
+  function decorationTransformOf(slot) {
+    const itemId = state.player?.decorations?.[slot] || "";
+    const saved = itemId ? state.player?.decorationTransforms?.[slot]?.[itemId] : null;
+    return Decorations.normalizeTransform(saved);
+  }
+
+  function formatDecorationValue(key, value) {
+    const number = Number(value) || 0;
+    if (key === "scale") return `×${number.toFixed(2)}`;
+    const text = Number.isInteger(number) ? String(number) : number.toFixed(1);
+    return `${number > 0 ? "+" : ""}${text}%`;
+  }
+
   function characterDollHTML(options = {}) {
     const variant = options.variant || "home";
     const lazy = options.lazy ? ' loading="lazy"' : "";
     const decorations = state.player.decorations || {};
+    const character = currentCharacter();
     return `
       <div class="character-doll character-doll--${variant}">
-        <div class="deco-layer deco-back">${Decorations.renderLayer(decorations, "back")}</div>
-        <img class="doll-img" src="assets/1798634192713.png" alt="${escapeHTML(petName())}：戴圆眼镜、穿蓝色格子衬衫的小小旅行家" draggable="false"${lazy}>
-        <div class="deco-layer deco-front">${Decorations.renderLayer(decorations, "front")}</div>
+        <div class="deco-layer deco-back">${Decorations.renderSlot(decorations, "back", decorationTransformOf("back"))}</div>
+        <img class="doll-img" src="${escapeHTML(character.image)}" alt="${escapeHTML(petName())}：${escapeHTML(character.alt)}" draggable="false"${lazy}>
+        <div class="deco-layer deco-front">
+          ${Decorations.renderSlot(decorations, "head", decorationTransformOf("head"))}
+          ${Decorations.renderSlot(decorations, "neck", decorationTransformOf("neck"))}
+        </div>
       </div>`;
   }
 
@@ -449,7 +472,6 @@
 
   function awayStageHTML() {
     const trip = state.player.trip;
-    const food = foodOf(trip.foodId);
     const charm = charmOf(trip.charmId);
     return `
       <div class="away-scene">
@@ -460,10 +482,6 @@
           </span>
         </div>
         <div class="away-copy">
-          <div class="away-note">
-            <span class="away-note-eyebrow">TRAVEL NOTE</span>
-            <p>${food ? `${food.emoji} 带了${escapeHTML(food.name)}，` : ""}我出发啦，目的地先保密。</p>
-          </div>
           <div class="away-message">
             <span class="away-message-eyebrow">DESTINATION · ???</span>
             <p class="away-title">目的地还是个秘密</p>
@@ -709,6 +727,38 @@
   /* 立绘装饰页                                                             */
   /* ---------------------------------------------------------------------- */
 
+  function characterChoiceHTML(character) {
+    const selected = Characters.normalizeId(state.player.characterId) === character.id;
+    return `
+      <button class="character-option${selected ? " is-selected" : ""}" type="button" data-action="pick-character" data-id="${escapeHTML(character.id)}" aria-pressed="${selected}" title="${escapeHTML(character.name)}">
+        <span class="character-option-art"><img src="${escapeHTML(character.image)}" alt="" loading="lazy"></span>
+        <span class="character-option-name">${escapeHTML(character.name)}</span>
+      </button>`;
+  }
+
+  function decorationSliderHTML(slot, key, label, min, max, step, value) {
+    return `
+      <label class="deco-slider">
+        <span>${label}</span>
+        <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-decoration-slider="${key}" data-slot="${slot}" aria-label="${label}">
+        <output data-decoration-output="${key}" data-slot="${slot}">${formatDecorationValue(key, value)}</output>
+      </label>`;
+  }
+
+  function decoAdjustHTML(slot) {
+    const transform = decorationTransformOf(slot);
+    return `
+      <div class="deco-adjust" data-decoration-adjust="${slot}">
+        <div class="deco-adjust-head">
+          <span>位置与大小</span>
+          <button class="text-link" type="button" data-action="reset-decoration-transform" data-slot="${slot}">恢复默认</button>
+        </div>
+        ${decorationSliderHTML(slot, "x", "左右", -25, 25, 1, transform.x)}
+        ${decorationSliderHTML(slot, "y", "上下", -25, 25, 1, transform.y)}
+        ${decorationSliderHTML(slot, "scale", "大小", 0.5, 1.8, 0.05, transform.scale)}
+      </div>`;
+  }
+
   function decoGroupHTML(slot) {
     const group = Decorations.GROUPS[slot];
     if (!group) return "";
@@ -729,19 +779,22 @@
               </button>`;
           }).join("")}
         </div>
+        ${current ? decoAdjustHTML(slot) : ""}
       </section>`;
   }
 
   function renderDecorate() {
     const picked = Decorations.summary(state.player.decorations);
+    const character = currentCharacter();
     return `
       <div class="decorate-page">
         <header class="page-head">
           <div class="page-head-copy">
             <span class="eyebrow">DRESS-UP</span>
             <h1>${escapeHTML(petName())}的立绘装饰</h1>
-            <p>给主角挑一顶帽子、一条围巾或一对翅膀。点一下立即换装，装饰会自动保存在这台设备上，也会出现在新明信片里。</p>
+            <p>给主角挑一套立绘，再换头饰、颈饰和背饰。有装饰时可以拉动滑条微调位置与大小，装饰会自动保存在这台设备上，也会出现在新明信片里。</p>
             <div class="deco-summary" aria-label="当前搭配">
+              <span>立绘：${escapeHTML(character.name)}</span>
               ${picked.length ? picked.map((name) => `<span>${escapeHTML(name)}</span>`).join("") : "<span>清爽默认</span>"}
             </div>
           </div>
@@ -763,6 +816,15 @@
             </div>
           </section>
           <div class="deco-options">
+            <section class="panel deco-group character-group" aria-labelledby="characterTitle">
+              <div class="section-head">
+                <h2 id="characterTitle">立绘库</h2>
+                <p>换一套${escapeHTML(petName())}的立绘，小屋、旅行和明信片会一起换。</p>
+              </div>
+              <div class="character-grid" role="group" aria-label="立绘库">
+                ${Characters.CHARACTERS.map(characterChoiceHTML).join("")}
+              </div>
+            </section>
             ${decoGroupHTML("head")}
             ${decoGroupHTML("neck")}
             ${decoGroupHTML("back")}
@@ -961,6 +1023,68 @@
     renderView();
     Sound.play("tap");
     toast("已经换回清爽默认。");
+  }
+
+  function pickCharacter(id) {
+    const next = Characters.normalizeId(id);
+    game.setCharacter(next, now());
+    persistGame();
+    renderView();
+    Sound.play("tap");
+    toast(`${petName()}换上了「${currentCharacter().name}」。`);
+  }
+
+  function resetDecorationTransform(slot) {
+    const itemId = state.player.decorations?.[slot] || "";
+    if (!itemId) return;
+    game.resetDecorationTransform(slot, itemId, now());
+    persistGame();
+    renderView();
+    Sound.play("tap");
+    toast("已经恢复默认位置和大小。");
+  }
+
+  function scheduleDecorationPersist() {
+    if (decorationPersistTimer) window.clearTimeout(decorationPersistTimer);
+    decorationPersistTimer = window.setTimeout(() => {
+      decorationPersistTimer = null;
+      persistGame();
+    }, 140);
+  }
+
+  function flushDecorationPersist() {
+    if (!decorationPersistTimer) return;
+    window.clearTimeout(decorationPersistTimer);
+    decorationPersistTimer = null;
+    persistGame();
+  }
+
+  function updateDecorationPreview(slot) {
+    const transform = decorationTransformOf(slot);
+    $$(`[data-decoration-layer="${slot}"]`).forEach((layer) => {
+      layer.style.transform = `translate(${transform.x}%, ${transform.y}%) scale(${transform.scale})`;
+    });
+  }
+
+  function onDocumentInput(event) {
+    const slider = event.target.closest("[data-decoration-slider]");
+    if (!slider) return;
+    const slot = slider.dataset.slot;
+    const key = slider.dataset.decorationSlider;
+    const itemId = state.player.decorations?.[slot] || "";
+    if (!itemId || !["x", "y", "scale"].includes(key)) return;
+    const value = Number(slider.value);
+    if (!Number.isFinite(value)) return;
+    game.setDecorationTransform(slot, itemId, { [key]: value }, now());
+    const output = slider.closest(".deco-slider")?.querySelector("output");
+    if (output) output.textContent = formatDecorationValue(key, value);
+    updateDecorationPreview(slot);
+    scheduleDecorationPersist();
+  }
+
+  function onDocumentChange(event) {
+    if (!event.target.closest("[data-decoration-slider]")) return;
+    flushDecorationPersist();
   }
 
   /* ---------------------------------------------------------------------- */
@@ -1536,6 +1660,12 @@
       case "reset-decorations":
         resetDecorations();
         break;
+      case "pick-character":
+        pickCharacter(target.dataset.id || "");
+        break;
+      case "reset-decoration-transform":
+        resetDecorationTransform(target.dataset.slot);
+        break;
       case "open-profile":
         openProfileDialog(target.dataset.focus || "");
         break;
@@ -1589,6 +1719,8 @@
 
   function wireStaticEvents() {
     document.addEventListener("click", onDocumentClick);
+    document.addEventListener("input", onDocumentInput);
+    document.addEventListener("change", onDocumentChange);
 
     [packDialog, installDialog, profileDialog].forEach((dialog) => {
       dialog.addEventListener("click", (event) => {

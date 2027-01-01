@@ -38,7 +38,7 @@
 - **明信片、目的地图鉴、纪念品**：每次旅行生成一张明信片，收进手账。
 - **本地名字**：可以改“你的称呼”和主角名字，后者会用于小屋、旅行和明信片。
 - **小屋地址**：默认新疆，可手动改地址名和经纬度；只影响明信片路线，不影响旅行时长。
-- **立绘装饰**：头饰、颈饰、背饰三组；目前包括花环、小皇冠、猫耳、贝雷帽、蝴蝶结、小光环、针织围巾、领结、珍珠项链、天使翅膀和小披风。装饰会自动保存，也会出现在小屋和新明信片里。
+- **立绘与装饰**：在「立绘」页的立绘库里切换蓝格衬衫、珊瑚红格和青草绿格；头饰、颈饰、背饰三组目前包括花环、小皇冠、猫耳、贝雷帽、蝴蝶结、小光环、针织围巾、领结、珍珠项链、天使翅膀和小披风。选中装饰后可以用「左右 / 上下 / 大小」滑条微调位置和缩放，装饰会自动保存，也会出现在小屋和新明信片里。
 - **PWA**：电脑和手机都可以把应用装到桌面/主屏幕，装好后断网也能打开。
 - **Android APK**：提供可直接安装的 APK，安装后和普通 App 一样从桌面打开；APK 与 PWA 存档互相独立。
 
@@ -50,12 +50,13 @@ static/                  单机版前端源码
   app.js
   engine.js              本地游戏规则
   decorations.js         立绘装饰 SVG
+  characters.js          立绘库
   scenes.js              目的地插画
   game-data.js           由 data/game-data.json 生成
   style.css / theme.css
   manifest.webmanifest
   sw.js
-  assets/
+  assets/                图标、角色图、立绘变体和截图
 build-static.cjs         生成电脑版和手机版
 serve-static.cjs         只用于本机预览，不参与部署
 dist/                    构建产物（不提交），含 desktop/、mobile/ 和入口 index.html
@@ -65,6 +66,7 @@ android/                 Capacitor Android 工程（桌面图标、启动图、�
 assets/                  Android 图标和启动图源文件
 capacitor.config.json    Capacitor App 配置
 tools/make_android_assets.py  生成 Android 图标和启动图源文件
+tools/make_character_variants.py  生成红/绿衬衫立绘变体
 .github/workflows/
   deploy-pages.yml       推送到 main 后自动测试、构建并部署在线版
   release.yml            推送 v* 标签后自动打包网页版和 Android APK，并发布 GitHub Release
@@ -122,21 +124,21 @@ cd android
 
 ## 发布新版本
 
-1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.3.0` → `2.4.0`）。
+1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.4.0` → `2.5.0`）。
 2. 本地运行 `npm test` 和 `npm run build:static` 检查。
 3. 提交并推送 `main`：
 
    ```bash
    git add -A
-   git commit -m "release: v2.4.0"
+   git commit -m "release: v2.5.0"
    git push origin main
    ```
 
-4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.4.0` 的 Release：
+4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.5.0` 的 Release：
 
    ```bash
-   git tag v2.4.0
-   git push origin v2.4.0
+   git tag v2.5.0
+   git push origin v2.5.0
    ```
 
 5. 等 Actions 变成绿色：Pages 在线版已经更新，Releases 页面会出现电脑版、手机版、双版本合集和 Android APK。
@@ -146,6 +148,7 @@ cd android
 ## 本地存档与补丁升级
 
 - 进度保存在浏览器的 `localStorage`，key 固定为 `foujie-single`，存档内部由 `engine.js` 维护结构版本。
+- 立绘选择保存在 `characterId`，每个装饰的位置和大小保存在 `decorationTransforms`；旧存档缺少这些字段时会自动补默认值。
 - 后续换 HTML/CSS/JS 时，只替换静态文件即可；读取旧存档时会补齐缺失字段，数据格式变更时在 `LocalGame.load()` 里做迁移。固定 key 和版本字段需要保留。
 - Service Worker 只缓存页面外壳和资源，不保存进度。`build-static.cjs` 会把 `package.json` 的版本号写进 Service Worker 缓存名，发版时提升版本号即可让浏览器换壳。
 - 存档属于**当前浏览器 + 协议 + 域名 + 端口**。换域名、换浏览器、换设备，或者清理站点数据、清空 localStorage 后，进度不会跟过去；电脑版和手机版部署在同一域名、同一浏览器时共用一份存档。
@@ -189,9 +192,13 @@ npm run build:static
 }
 ```
 
+### 加立绘
+
+把透明底 PNG 放进 `static/assets/characters/`，然后在 [static/characters.js](static/characters.js) 的 `CHARACTERS` 数组里加一条 `{ id, name, image, alt }`，再把图片路径加进 `static/sw.js` 的 `APP_SHELL`，重新运行 `npm run build:static`。`tools/make_character_variants.py` 可以从默认立绘生成不同衬衫颜色的变体。
+
 ### 加立绘装饰
 
-立绘装饰的选项和 SVG 都在 [static/decorations.js](static/decorations.js) 的 `SVG_ITEMS` 里。每个分类下的数组项有 `id`、`name`、`emoji` 和一段 SVG；画布固定为 `569 × 752`，坐标和角色图对齐。改完重新构建即可在「立绘」页出现。
+立绘装饰的选项和 SVG 都在 [static/decorations.js](static/decorations.js) 的 `SVG_ITEMS` 里。每个分类下的数组项有 `id`、`name`、`emoji` 和一段 SVG；画布固定为 `569 × 752`，坐标和角色图对齐。每个装饰单独保存自己的变形数据，滑条默认范围是左右/上下 `-25% ~ 25%`、大小 `0.5 ~ 1.8` 倍。改完重新构建即可在「立绘」页出现。
 
 ### 改名称和小屋
 
@@ -203,7 +210,7 @@ npm run build:static
 npm test
 ```
 
-目前 6 个 `node:test` 用例覆盖：三叶草时间生长、随机出发与本地时长、到点结算与手账/图鉴/纪念品、每个地点的多图渲染、名字/装饰/小屋设置保存、旧存档缺字段兼容和自定义小屋路线。
+目前 8 个 `node:test` 用例覆盖：三叶草时间生长、随机出发与本地时长、到点结算与手账/图鉴/纪念品、每个地点的多图渲染、名字/装饰/小屋设置保存、立绘切换和装饰位置大小保存、装饰图层渲染、旧存档缺字段兼容和自定义小屋路线。
 
 ## 纯静态版的限制
 

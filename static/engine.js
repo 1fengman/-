@@ -10,7 +10,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const STORAGE_VERSION = 2;
+  const STORAGE_VERSION = 3;
   const EARTH_RADIUS_KM = 6371;
   const DEFAULT_HOME = { name: "新疆", region: "新疆 · 中国", latitude: 43.8256, longitude: 87.6168 };
   const DEFAULT_PLAYER_NAME = "旅人";
@@ -19,6 +19,13 @@
   const PET_NAME_MAX = 12;
   const HOME_NAME_MAX = 30;
   const DECORATION_SLOTS = ["back", "head", "neck"];
+  const DEFAULT_CHARACTER_ID = "default";
+  const DECORATION_TRANSFORM_DEFAULTS = Object.freeze({ x: 0, y: 0, scale: 1 });
+  const DECORATION_TRANSFORM_LIMITS = Object.freeze({
+    x: [-30, 30],
+    y: [-30, 30],
+    scale: [0.4, 2.2]
+  });
 
   class LocalGameError extends Error {
     constructor(code, message) {
@@ -92,6 +99,36 @@
     return decorations;
   }
 
+  function normalizeDecorationTransform(input) {
+    const source = input && typeof input === "object" ? input : {};
+    const read = (key) => {
+      const value = Number(source[key]);
+      if (!Number.isFinite(value)) return DECORATION_TRANSFORM_DEFAULTS[key];
+      const [minimum, maximum] = DECORATION_TRANSFORM_LIMITS[key];
+      return Math.round(Math.max(minimum, Math.min(maximum, value)) * 100) / 100;
+    };
+    return {
+      x: read("x"),
+      y: read("y"),
+      scale: read("scale")
+    };
+  }
+
+  function normalizeDecorationTransforms(input) {
+    const result = {};
+    for (const slot of DECORATION_SLOTS) {
+      const entries = {};
+      const source = input && typeof input === "object" ? input[slot] : null;
+      if (source && typeof source === "object") {
+        for (const [itemId, value] of Object.entries(source)) {
+          if (typeof itemId === "string" && itemId) entries[itemId] = normalizeDecorationTransform(value);
+        }
+      }
+      result[slot] = entries;
+    }
+    return result;
+  }
+
   class LocalGame {
     constructor({ config, random = Math.random } = {}) {
       if (!config) throw new Error("LocalGame 需要 config");
@@ -117,6 +154,8 @@
         stats: { trips: 0 },
         home: null,
         decorations: normalizeDecorations({}),
+        decorationTransforms: normalizeDecorationTransforms({}),
+        characterId: DEFAULT_CHARACTER_ID,
         createdAt: now,
         updatedAt: now
       };
@@ -147,6 +186,8 @@
         stats: { trips: Number(source.stats?.trips) || 0 },
         home: normalizeHome(source.home),
         decorations: normalizeDecorations(source.decorations),
+        decorationTransforms: normalizeDecorationTransforms(source.decorationTransforms),
+        characterId: textValue(source.characterId, DEFAULT_CHARACTER_ID, 40),
         createdAt: Number(source.createdAt) || now,
         updatedAt: Number(source.updatedAt) || now
       };
@@ -221,6 +262,43 @@
 
     resetDecorations(now = Date.now()) {
       this.player.decorations = normalizeDecorations({});
+      this.player.decorationTransforms = normalizeDecorationTransforms({});
+      this.player.updatedAt = now;
+      return this.player;
+    }
+
+    setCharacter(id, now = Date.now()) {
+      const next = textValue(id, "", 40);
+      if (!next) throw new LocalGameError("CHARACTER_REQUIRED", "先选一个立绘。");
+      this.player.characterId = next;
+      this.player.updatedAt = now;
+      return this.player;
+    }
+
+    setDecorationTransform(slot, itemId, patch = {}, now = Date.now()) {
+      if (!DECORATION_SLOTS.includes(slot)) throw new LocalGameError("BAD_DECORATION_SLOT", "没有这个装饰位置。");
+      const id = typeof itemId === "string" ? itemId : "";
+      if (!id) throw new LocalGameError("BAD_DECORATION_ITEM", "先选一个装饰，再调整位置。");
+      const current = normalizeDecorationTransform(this.player.decorationTransforms[slot]?.[id]);
+      const next = { ...current };
+      for (const key of ["x", "y", "scale"]) {
+        if (patch && patch[key] !== undefined && Number.isFinite(Number(patch[key]))) next[key] = Number(patch[key]);
+      }
+      this.player.decorationTransforms[slot][id] = normalizeDecorationTransform(next);
+      this.player.updatedAt = now;
+      return this.player;
+    }
+
+    resetDecorationTransform(slot, itemId, now = Date.now()) {
+      if (!DECORATION_SLOTS.includes(slot)) throw new LocalGameError("BAD_DECORATION_SLOT", "没有这个装饰位置。");
+      const id = typeof itemId === "string" ? itemId : "";
+      if (id) delete this.player.decorationTransforms[slot][id];
+      this.player.updatedAt = now;
+      return this.player;
+    }
+
+    resetDecorationTransforms(now = Date.now()) {
+      this.player.decorationTransforms = normalizeDecorationTransforms({});
       this.player.updatedAt = now;
       return this.player;
     }
@@ -410,6 +488,9 @@
     PLAYER_NAME_MAX,
     PET_NAME_MAX,
     HOME_NAME_MAX,
-    DECORATION_SLOTS
+    DECORATION_SLOTS,
+    DEFAULT_CHARACTER_ID,
+    DECORATION_TRANSFORM_DEFAULTS,
+    DECORATION_TRANSFORM_LIMITS
   };
 });

@@ -197,6 +197,12 @@
     back: { title: "背饰", hint: "翅膀和小披风", items: SVG_ITEMS.back }
   };
 
+  const SLOT_ORIGINS = {
+    head: "50% 20%",
+    neck: "50% 58%",
+    back: "50% 62%"
+  };
+
   function normalize(value) {
     const current = value && typeof value === "object" ? value : {};
     return {
@@ -210,16 +216,33 @@
     return (SVG_ITEMS[slot] || []).find((item) => item.id === id) || null;
   }
 
-  function renderLayer(decorations, layer) {
+  function normalizeTransform(input) {
+    const source = input && typeof input === "object" ? input : {};
+    const clamp = (value, minimum, maximum) => Math.max(minimum, Math.min(maximum, value));
+    const read = (key, fallback, minimum, maximum) => {
+      const value = Number(source[key]);
+      return Number.isFinite(value) ? clamp(value, minimum, maximum) : fallback;
+    };
+    return {
+      x: read("x", 0, -30, 30),
+      y: read("y", 0, -30, 30),
+      scale: read("scale", 1, 0.4, 2.2)
+    };
+  }
+
+  function renderSlot(decorations, slot, transform) {
     const current = normalize(decorations);
-    let inner = "";
-    if (layer === "back") {
-      inner = itemOf("back", current.back)?.svg || "";
-    } else {
-      inner = `${itemOf("head", current.head)?.svg || ""}${itemOf("neck", current.neck)?.svg || ""}`;
-    }
-    if (!inner.trim()) return "";
-    return `<svg class="deco-svg" viewBox="0 0 569 752" aria-hidden="true" focusable="false">${inner}</svg>`;
+    const item = itemOf(slot, current[slot]);
+    if (!item || !item.svg || !item.svg.trim()) return "";
+    const { x, y, scale } = normalizeTransform(transform);
+    const origin = SLOT_ORIGINS[slot] || "50% 50%";
+    return `<svg class="deco-svg deco-svg--${slot}" data-decoration-layer="${slot}" viewBox="0 0 569 752" aria-hidden="true" focusable="false" style="transform: translate(${x}%, ${y}%) scale(${scale}); transform-origin: ${origin};">${item.svg}</svg>`;
+  }
+
+  function renderLayer(decorations, layer, transforms) {
+    const nextTransforms = transforms && typeof transforms === "object" ? transforms : {};
+    if (layer === "back") return renderSlot(decorations, "back", nextTransforms.back);
+    return `${renderSlot(decorations, "head", nextTransforms.head)}${renderSlot(decorations, "neck", nextTransforms.neck)}`;
   }
 
   function summary(decorations) {
@@ -233,8 +256,11 @@
   return {
     SVG_ITEMS,
     GROUPS,
+    SLOT_ORIGINS,
     normalize,
+    normalizeTransform,
     itemOf,
+    renderSlot,
     renderLayer,
     summary
   };

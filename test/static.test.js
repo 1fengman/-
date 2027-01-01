@@ -5,6 +5,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const { LocalGame, destinationDistanceKm, randomTripDurationSeconds } = require("../static/engine");
+const Decorations = require("../static/decorations");
+const Characters = require("../static/characters");
 require("../static/scenes.js");
 
 const CONFIG = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "game-data.json"), "utf8"));
@@ -139,4 +141,49 @@ test("单机版存档能容纳旧字段缺失的数据，并保留自定义小�
   const kyoto = CONFIG.destinations.find((item) => item.id === "kyoto");
   assert.equal(custom.player.trip.homeName, "上海");
   assert.equal(custom.player.trip.distanceKm, destinationDistanceKm(CONFIG, kyoto, { latitude: 31.2304, longitude: 121.4737 }));
+});
+
+test("立绘库切换和装饰位置大小可以保存，旧存档自动补默认值", () => {
+  const now = 1_700_000_000_000;
+  for (const character of Characters.CHARACTERS) {
+    assert.ok(fs.existsSync(path.join(__dirname, "..", "static", character.image)), character.image);
+  }
+  assert.equal(Characters.normalizeId("not-exist"), "default");
+
+  const game = createGame(() => 0.4, now);
+  assert.equal(game.player.characterId, "default");
+  assert.deepEqual(game.player.decorationTransforms, { back: {}, head: {}, neck: {} });
+  game.setCharacter("coral", now);
+  game.setDecoration("head", "crown", now);
+  game.setDecorationTransform("head", "crown", { x: 12, y: -8, scale: 1.2 }, now);
+  assert.equal(game.player.characterId, "coral");
+  assert.equal(Characters.byId(game.player.characterId).name, "珊瑚红格");
+  assert.deepEqual(game.player.decorationTransforms.head.crown, { x: 12, y: -8, scale: 1.2 });
+
+  const restored = new LocalGame({ config: CONFIG });
+  restored.load(JSON.parse(JSON.stringify(game.serialize())));
+  assert.equal(restored.player.characterId, "coral");
+  assert.deepEqual(restored.player.decorationTransforms.head.crown, { x: 12, y: -8, scale: 1.2 });
+
+  game.setDecorationTransform("head", "crown", { x: 500, scale: 500 }, now + 1);
+  assert.deepEqual(game.player.decorationTransforms.head.crown, { x: 30, y: -8, scale: 2.2 });
+  game.resetDecorationTransform("head", "crown", now + 2);
+  assert.deepEqual(game.player.decorationTransforms.head, {});
+  game.setDecorationTransform("head", "crown", { x: 4 }, now + 3);
+  game.resetDecorations(now + 4);
+  assert.deepEqual(game.player.decorationTransforms, { back: {}, head: {}, neck: {} });
+
+  const old = new LocalGame({ config: CONFIG });
+  old.load({ version: 1, player: { name: "旧旅人", clovers: 8 } });
+  assert.equal(old.player.characterId, "default");
+  assert.deepEqual(old.player.decorationTransforms, { back: {}, head: {}, neck: {} });
+});
+
+test("装饰层会按滑条的位置和大小渲染", () => {
+  const html = Decorations.renderSlot({ head: "crown" }, "head", { x: 12, y: -8, scale: 1.2 });
+  assert.match(html, /data-decoration-layer="head"/);
+  assert.match(html, /translate\(12%, -8%\) scale\(1\.2\)/);
+  assert.match(html, /transform-origin: 50% 20%/);
+  assert.equal(Decorations.renderSlot({ head: "" }, "head", { x: 12 }), "");
+  assert.match(Decorations.renderSlot({ neck: "scarf" }, "neck", { x: 999, scale: 999 }), /translate\(30%, 0%\) scale\(2\.2\)/);
 });
