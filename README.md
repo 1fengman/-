@@ -122,21 +122,21 @@ cd android
 
 ## 发布新版本
 
-1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.1.0` → `2.2.0`）。
+1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.2.0` → `2.3.0`）。
 2. 本地运行 `npm test` 和 `npm run build:static` 检查。
 3. 提交并推送 `main`：
 
    ```bash
    git add -A
-   git commit -m "release: v2.2.0"
+   git commit -m "release: v2.3.0"
    git push origin main
    ```
 
-4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.2.0` 的 Release：
+4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.3.0` 的 Release：
 
    ```bash
-   git tag v2.2.0
-   git push origin v2.2.0
+   git tag v2.3.0
+   git push origin v2.3.0
    ```
 
 5. 等 Actions 变成绿色：Pages 在线版已经更新，Releases 页面会出现电脑版、手机版、双版本合集和 Android APK。

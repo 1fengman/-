@@ -33,9 +33,9 @@ cd android
 
 编辑 `package.json` 的 `version`。推荐使用语义化版本：
 
-- 修 bug：`2.1.0` → `2.1.1`
-- 加新功能/新内容：`2.1.0` → `2.2.0`
-- 大改版：`2.1.0` → `3.0.0`
+- 修 bug：`2.2.0` → `2.2.1`
+- 加新功能/新内容：`2.2.0` → `2.3.0`
+- 大改版：`2.2.0` → `3.0.0`
 
 版本号不能省略，也不能不升级：构建时会把它写进 Service Worker 缓存版本，Android 也会用它生成 versionName 和 versionCode。不升级的话，已经安装的 App 可能继续显示旧页面。
 
@@ -48,7 +48,7 @@ Android 版本信息自动从 `package.json` 读取，不需要再改 `android/a
 
 ```bash
 git add -A
-git commit -m "release: v2.2.0"
+git commit -m "release: v2.3.0"
 git push origin main
 ```
 
@@ -58,25 +58,25 @@ git push origin main
 
 ### 方法一：命令行（推荐）
 
-标签名必须是 `v` 加 `package.json` 里的版本号，例如版本为 `2.2.0` 时：
+标签名必须是 `v` 加 `package.json` 里的版本号，例如版本为 `2.3.0` 时：
 
 ```bash
-git tag v2.2.0
-git push origin v2.2.0
+git tag v2.3.0
+git push origin v2.3.0
 ```
 
 ### 方法二：GitHub 网页
 
 1. 打开仓库的 **Releases** 页面，点击 **Draft a new release**。
-2. 在 **Choose a tag** 里输入 `v2.2.0`，选择 **Create new tag**。
+2. 在 **Choose a tag** 里输入 `v2.3.0`，选择 **Create new tag**。
 3. 填写标题和更新说明，点击 **Publish release**。
 
 两种方法都会触发 `Build release packages` 工作流：自动运行测试、构建网页版和 Android APK，并上传下面这些文件到对应 Release：
 
-- `travel-foujie-desktop-v2.2.0.zip`：电脑版
-- `travel-foujie-mobile-v2.2.0.zip`：手机版（PWA）
-- `travel-foujie-all-v2.2.0.zip`：双版本合集（含电脑版/手机版入口页）
-- `travel-foujie-android-v2.2.0.apk`：Android 安装包
+- `travel-foujie-desktop-v2.3.0.zip`：电脑版
+- `travel-foujie-mobile-v2.3.0.zip`：手机版（PWA）
+- `travel-foujie-all-v2.3.0.zip`：双版本合集（含电脑版/手机版入口页）
+- `travel-foujie-android-v2.3.0.apk`：Android 安装包
 - `travel-foujie-android.apk`：固定名称的 Android 安装包，永久链接始终指向最新版本
 
 如果标签名和 `package.json` 的版本不一致，工作流会直接失败并提示，避免发错版本。
