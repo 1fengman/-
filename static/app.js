@@ -1034,11 +1034,12 @@
 
   function pickCharacter(id) {
     const next = Characters.normalizeId(id);
-    game.setCharacter(next, now());
+    const character = Characters.byId(next);
+    game.selectCharacter(next, character.defaultPetName || Engine.DEFAULT_PET_NAME, now());
     persistGame();
     renderView();
     Sound.play("tap");
-    toast(`${petName()}换上了「${currentCharacter().name}」。`);
+    toast(`已换上「${character.name}」的立绘。`);
   }
 
   function resetDecorationTransform(slot) {

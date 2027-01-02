@@ -32,6 +32,7 @@ const APP_SHELL = [
   "./assets/1798634192713.png",
   "./assets/characters/coral.png",
   "./assets/characters/mint.png",
+  "./assets/characters/yiyuyu.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",

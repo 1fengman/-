@@ -38,7 +38,7 @@
 - **明信片、目的地图鉴、纪念品**：每次旅行生成一张明信片，收进手账。
 - **本地名字**：可以改“你的称呼”和主角名字，后者会用于小屋、旅行和明信片。
 - **小屋地址**：默认新疆，可手动改地址名和经纬度；只影响明信片路线，不影响旅行时长。
-- **立绘与装饰**：在「立绘」页的立绘库里切换蓝格衬衫、珊瑚红格和青草绿格；头饰、颈饰、背饰三组目前包括花环、小皇冠、猫耳、贝雷帽、蝴蝶结、小光环、针织围巾、领结、珍珠项链、天使翅膀和小披风。选中装饰后可以用「左右 / 上下 / 大小」滑条微调位置和缩放，装饰会自动保存，也会出现在小屋和新明信片里。
+- **立绘与装饰**：在「立绘」页的立绘库里切换蓝格衬衫、珊瑚红格、青草绿格和呓语语；选中「呓语语」且没有手动改过名字时，主角名会自动变成呓语语，切回其他立绘会回到否姐。头饰、颈饰、背饰三组目前包括花环、小皇冠、猫耳、贝雷帽、蝴蝶结、小光环、针织围巾、领结、珍珠项链、天使翅膀和小披风。选中装饰后可以用「左右 / 上下 / 大小」滑条微调位置和缩放，装饰会自动保存，也会出现在小屋和新明信片里。
 - **PWA**：电脑和手机都可以把应用装到桌面/主屏幕，装好后断网也能打开。
 - **Android APK**：提供可直接安装的 APK，安装后和普通 App 一样从桌面打开；APK 与 PWA 存档互相独立。
 
@@ -67,6 +67,8 @@ assets/                  Android 图标和启动图源文件
 capacitor.config.json    Capacitor App 配置
 tools/make_android_assets.py  生成 Android 图标和启动图源文件
 tools/make_character_variants.py  生成红/绿衬衫立绘变体
+tools/prepare_character_skin.py  把原始立绘整理成 569×752 画布
+tools/character-sources/  原始立绘素材
 .github/workflows/
   deploy-pages.yml       推送到 main 后自动测试、构建并部署在线版
   release.yml            推送 v* 标签后自动打包网页版和 Android APK，并发布 GitHub Release
@@ -124,21 +126,21 @@ cd android
 
 ## 发布新版本
 
-1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.4.0` → `2.5.0`）。
+1. 修改代码或 `data/game-data.json`，并在 `package.json` 里把 `version` 提升到新版本（例如 `2.5.0` → `2.6.0`）。
 2. 本地运行 `npm test` 和 `npm run build:static` 检查。
 3. 提交并推送 `main`：
 
    ```bash
    git add -A
-   git commit -m "release: v2.5.0"
+   git commit -m "release: v2.6.0"
    git push origin main
    ```
 
-4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.5.0` 的 Release：
+4. 创建并推送同名标签，或者直接在 GitHub 的 Releases 页面新建 `v2.6.0` 的 Release：
 
    ```bash
-   git tag v2.5.0
-   git push origin v2.5.0
+   git tag v2.6.0
+   git push origin v2.6.0
    ```
 
 5. 等 Actions 变成绿色：Pages 在线版已经更新，Releases 页面会出现电脑版、手机版、双版本合集和 Android APK。
@@ -148,7 +150,7 @@ cd android
 ## 本地存档与补丁升级
 
 - 进度保存在浏览器的 `localStorage`，key 固定为 `foujie-single`，存档内部由 `engine.js` 维护结构版本。
-- 立绘选择保存在 `characterId`，每个装饰的位置和大小保存在 `decorationTransforms`；旧存档缺少这些字段时会自动补默认值。
+- 立绘选择保存在 `characterId`，每个装饰的位置和大小保存在 `decorationTransforms`，主角名字是否手动改过保存在 `petNameCustomized`；旧存档缺少这些字段时会自动补默认值。
 - 后续换 HTML/CSS/JS 时，只替换静态文件即可；读取旧存档时会补齐缺失字段，数据格式变更时在 `LocalGame.load()` 里做迁移。固定 key 和版本字段需要保留。
 - Service Worker 只缓存页面外壳和资源，不保存进度。`build-static.cjs` 会把 `package.json` 的版本号写进 Service Worker 缓存名，发版时提升版本号即可让浏览器换壳。
 - 存档属于**当前浏览器 + 协议 + 域名 + 端口**。换域名、换浏览器、换设备，或者清理站点数据、清空 localStorage 后，进度不会跟过去；电脑版和手机版部署在同一域名、同一浏览器时共用一份存档。
@@ -194,7 +196,7 @@ npm run build:static
 
 ### 加立绘
 
-把透明底 PNG 放进 `static/assets/characters/`，然后在 [static/characters.js](static/characters.js) 的 `CHARACTERS` 数组里加一条 `{ id, name, image, alt }`，再把图片路径加进 `static/sw.js` 的 `APP_SHELL`，重新运行 `npm run build:static`。`tools/make_character_variants.py` 可以从默认立绘生成不同衬衫颜色的变体。
+把透明底 PNG 放进 `static/assets/characters/`，然后在 [static/characters.js](static/characters.js) 的 `CHARACTERS` 数组里加一条 `{ id, name, image, alt, defaultPetName }`，再把图片路径加进 `static/sw.js` 的 `APP_SHELL`，重新运行 `npm run build:static`。`defaultPetName` 是未自定义名字时该立绘自动使用的主角名。`tools/make_character_variants.py` 可以从默认立绘生成不同衬衫颜色的变体；`tools/prepare_character_skin.py` 可以把原始立绘裁到 569×752 的游戏画布。
 
 ### 加立绘装饰
 
@@ -210,7 +212,7 @@ npm run build:static
 npm test
 ```
 
-目前 8 个 `node:test` 用例覆盖：三叶草时间生长、随机出发与本地时长、到点结算与手账/图鉴/纪念品、每个地点的多图渲染、名字/装饰/小屋设置保存、立绘切换和装饰位置大小保存、装饰图层渲染、旧存档缺字段兼容和自定义小屋路线。
+目前 9 个 `node:test` 用例覆盖：三叶草时间生长、随机出发与本地时长、到点结算与手账/图鉴/纪念品、每个地点的多图渲染、名字/装饰/小屋设置保存、立绘切换和装饰位置大小保存、装饰图层渲染、呓语语立绘自动改名、旧存档缺字段兼容和自定义小屋路线。
 
 ## 纯静态版的限制
 

@@ -187,3 +187,39 @@ test("装饰层会按滑条的位置和大小渲染", () => {
   assert.equal(Decorations.renderSlot({ head: "" }, "head", { x: 12 }), "");
   assert.match(Decorations.renderSlot({ neck: "scarf" }, "neck", { x: 999, scale: 999 }), /translate\(30%, 0%\) scale\(2\.2\)/);
 });
+
+test("呓语语立绘会自动改名，自定义名字后不再自动覆盖", () => {
+  const now = 1_700_000_000_000;
+  const game = createGame(() => 0.4, now);
+  assert.equal(game.player.characterId, "default");
+  assert.equal(game.player.petName, "否姐");
+  assert.equal(game.player.petNameCustomized, false);
+
+  game.selectCharacter("yiyuyu", "呓语语", now);
+  assert.equal(game.player.characterId, "yiyuyu");
+  assert.equal(game.player.petName, "呓语语");
+  assert.equal(game.player.petNameCustomized, false);
+
+  game.selectCharacter("default", "否姐", now + 1);
+  assert.equal(game.player.petName, "否姐");
+
+  game.updateProfile({ petName: "小满" }, now + 2);
+  assert.equal(game.player.petNameCustomized, true);
+  game.selectCharacter("yiyuyu", "呓语语", now + 3);
+  assert.equal(game.player.petName, "小满");
+
+  const restored = new LocalGame({ config: CONFIG });
+  restored.load(JSON.parse(JSON.stringify(game.serialize())));
+  assert.equal(restored.player.petName, "小满");
+  assert.equal(restored.player.petNameCustomized, true);
+
+  const oldCustom = new LocalGame({ config: CONFIG });
+  oldCustom.load({ version: 1, player: { petName: "旧名字" } });
+  assert.equal(oldCustom.player.petNameCustomized, true);
+  assert.equal(oldCustom.player.petName, "旧名字");
+
+  const oldDefault = new LocalGame({ config: CONFIG });
+  oldDefault.load({ version: 1, player: { name: "旧旅人" } });
+  assert.equal(oldDefault.player.petNameCustomized, false);
+  assert.equal(oldDefault.player.petName, "否姐");
+});

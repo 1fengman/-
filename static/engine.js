@@ -10,7 +10,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const STORAGE_VERSION = 3;
+  const STORAGE_VERSION = 4;
   const EARTH_RADIUS_KM = 6371;
   const DEFAULT_HOME = { name: "新疆", region: "新疆 · 中国", latitude: 43.8256, longitude: 87.6168 };
   const DEFAULT_PLAYER_NAME = "旅人";
@@ -145,6 +145,7 @@
         id: randomId(),
         name: DEFAULT_PLAYER_NAME,
         petName: DEFAULT_PET_NAME,
+        petNameCustomized: false,
         clovers: this.config.game.startingClovers,
         garden: { ready: 3, lastGrowAt: now },
         trip: null,
@@ -166,11 +167,15 @@
       const source = raw.player && typeof raw.player === "object" ? raw.player : raw;
       const now = Date.now();
       const base = this.#freshPlayer(now);
+      const petName = textValue(source.petName, DEFAULT_PET_NAME, PET_NAME_MAX);
       this.player = {
         ...base,
         id: typeof source.id === "string" && source.id ? source.id : base.id,
         name: textValue(source.name, DEFAULT_PLAYER_NAME, PLAYER_NAME_MAX),
-        petName: textValue(source.petName, DEFAULT_PET_NAME, PET_NAME_MAX),
+        petName,
+        petNameCustomized: typeof source.petNameCustomized === "boolean"
+          ? source.petNameCustomized
+          : petName !== DEFAULT_PET_NAME,
         clovers: Number.isFinite(Number(source.clovers)) ? Math.max(0, Math.floor(Number(source.clovers))) : base.clovers,
         garden: {
           ready: Number.isFinite(Number(source.garden?.ready)) ? Math.max(0, Math.min(this.config.game.gardenCapacity, Math.floor(Number(source.garden.ready)))) : 3,
@@ -229,6 +234,7 @@
         const next = String(petName ?? "").trim();
         if (!next) throw new LocalGameError("PET_NAME_REQUIRED", "给小屋主角起个名字吧。");
         if (Array.from(next).length > PET_NAME_MAX) throw new LocalGameError("PET_NAME_TOO_LONG", `主角名字最多 ${PET_NAME_MAX} 字。`);
+        if (next !== player.petName) player.petNameCustomized = true;
         player.petName = next;
       }
       player.updatedAt = now;
@@ -271,6 +277,17 @@
       const next = textValue(id, "", 40);
       if (!next) throw new LocalGameError("CHARACTER_REQUIRED", "先选一个立绘。");
       this.player.characterId = next;
+      this.player.updatedAt = now;
+      return this.player;
+    }
+
+    selectCharacter(id, defaultPetName = DEFAULT_PET_NAME, now = Date.now()) {
+      const next = textValue(id, "", 40);
+      if (!next) throw new LocalGameError("CHARACTER_REQUIRED", "先选一个立绘。");
+      this.player.characterId = next;
+      if (!this.player.petNameCustomized) {
+        this.player.petName = textValue(defaultPetName, DEFAULT_PET_NAME, PET_NAME_MAX);
+      }
       this.player.updatedAt = now;
       return this.player;
     }
