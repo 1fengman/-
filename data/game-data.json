@@ -122,8 +122,8 @@
       "id": "lijiang",
       "name": "丽江",
       "region": "云南 · 中国",
-      "scene": "mountain",
-      "images": ["lake", "Snow-capped mountain"],
+      "scene": "lake",
+      "images": ["lake", "lake--dusk", "lake--night"],
       "rarity": "common",
       "blurb": "苍山把云揉碎，风从洱海慢慢吹过来。",
       "messages": [
