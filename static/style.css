@@ -1016,12 +1016,41 @@ h3 {
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 18px;
   min-width: 0;
   max-width: 360px;
   height: 100%;
 }
 
+.away-note {
+  position: relative;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 14px 15px 12px;
+  border: 1px solid rgba(190, 149, 100, 0.32);
+  border-radius: 16px 16px 16px 6px;
+  background: linear-gradient(160deg, rgba(255, 252, 245, 0.98), rgba(248, 235, 211, 0.96));
+  box-shadow: 0 14px 28px rgba(68, 48, 24, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transform: rotate(-1.4deg);
+  transform-origin: top left;
+}
+
+.away-note::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 22px;
+  width: 42px;
+  height: 15px;
+  border-radius: 3px;
+  background: rgba(216, 180, 122, 0.55);
+  box-shadow: 0 2px 4px rgba(80, 55, 30, 0.12);
+  transform: rotate(-4deg);
+}
+
+.away-note-eyebrow,
 .away-message-eyebrow {
   display: block;
   margin-bottom: 5px;
@@ -1030,6 +1059,13 @@ h3 {
   font-weight: 800;
   letter-spacing: 0.16em;
   line-height: 1.4;
+}
+
+.away-note p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .away-message {
@@ -4952,6 +4988,14 @@ h3 {
     padding-top: 0;
   }
 
+  .away-note {
+    padding: 12px 12px 10px;
+  }
+
+  .away-note p {
+    font-size: 12px;
+  }
+
   .away-message {
     padding: 11px 12px 10px;
     border-radius: 16px;
@@ -5484,6 +5528,14 @@ h3 {
   .away-scene {
     --away-card-lift: 24px;
     padding-top: 62px;
+  }
+
+  .away-note {
+    padding: 11px 11px 9px;
+  }
+
+  .away-note p {
+    font-size: 11.5px;
   }
 
   .away-message {

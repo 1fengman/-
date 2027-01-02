@@ -474,6 +474,7 @@
 
   function awayStageHTML() {
     const trip = state.player.trip;
+    const food = foodOf(trip.foodId);
     const charm = charmOf(trip.charmId);
     return `
       <div class="away-scene">
@@ -484,6 +485,10 @@
           </span>
         </div>
         <div class="away-copy">
+          <div class="away-note">
+            <span class="away-note-eyebrow">TRAVEL NOTE</span>
+            <p>${food ? `${food.emoji} 带了${escapeHTML(food.name)}，` : ""}我出发啦，目的地先保密。</p>
+          </div>
           <div class="away-message">
             <span class="away-message-eyebrow">DESTINATION · ???</span>
             <p class="away-title">目的地还是个秘密</p>
