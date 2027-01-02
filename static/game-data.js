@@ -61,6 +61,13 @@ window.FOUJIE_CONFIG = {
       "emoji": "🥞",
       "cost": 8,
       "desc": "甜滋滋的，连晚风都愿意捎她一程。"
+    },
+    {
+      "id": "swan",
+      "name": "天鹅肉",
+      "emoji": "🦢",
+      "cost": 12,
+      "desc": "吃了它，就会变成天鹅，带你飞到世界的尽头。"
     }
   ],
   "charms": [
@@ -114,6 +121,25 @@ window.FOUJIE_CONFIG = {
       },
       "latitude": 25.6065,
       "longitude": 100.2676
+    },
+    {
+      "id": "lijiang",
+      "name": "丽江",
+      "region": "云南 · 中国",
+      "scene": "mountain",
+      "images": ["lake", "Snow-capped mountain"],
+      "rarity": "common",
+      "blurb": "苍山把云揉碎，风从洱海慢慢吹过来。",
+      "messages": [
+        "爱就像丽江的云和雾，时常随着风发生变幻"
+      ],
+      "souvenir": {
+        "id": "lijiang_souvenir",
+        "name": "丽江古城钥匙扣",
+        "emoji": "🗝️"
+      },
+      "latitude": 26.8806477,
+      "longitude": 100.2245593
     },
     {
       "id": "kyoto",
