@@ -292,9 +292,9 @@
     return Characters.byId(state.player?.characterId);
   }
 
-  function decorationTransformOf(slot) {
-    const itemId = state.player?.decorations?.[slot] || "";
-    const saved = itemId ? state.player?.decorationTransforms?.[slot]?.[itemId] : null;
+  function decorationTransformOf(slot, look = state.player) {
+    const itemId = look?.decorations?.[slot] || "";
+    const saved = itemId ? look?.decorationTransforms?.[slot]?.[itemId] : null;
     return Decorations.normalizeTransform(saved);
   }
 
@@ -308,15 +308,16 @@
   function characterDollHTML(options = {}) {
     const variant = options.variant || "home";
     const lazy = options.lazy ? ' loading="lazy"' : "";
-    const decorations = state.player.decorations || {};
-    const character = currentCharacter();
+    const look = options.look && typeof options.look === "object" ? options.look : state.player;
+    const decorations = look.decorations || {};
+    const character = Characters.byId(look.characterId || state.player?.characterId);
     return `
       <div class="character-doll character-doll--${variant}">
-        <div class="deco-layer deco-back">${Decorations.renderSlot(decorations, "back", decorationTransformOf("back"))}</div>
+        <div class="deco-layer deco-back">${Decorations.renderSlot(decorations, "back", decorationTransformOf("back", look))}</div>
         <img class="doll-img" src="${escapeHTML(character.image)}" alt="${escapeHTML(petName())}：${escapeHTML(character.alt)}" draggable="false"${lazy}>
         <div class="deco-layer deco-front">
-          ${Decorations.renderSlot(decorations, "head", decorationTransformOf("head"))}
-          ${Decorations.renderSlot(decorations, "neck", decorationTransformOf("neck"))}
+          ${Decorations.renderSlot(decorations, "head", decorationTransformOf("head", look))}
+          ${Decorations.renderSlot(decorations, "neck", decorationTransformOf("neck", look))}
         </div>
       </div>`;
   }
@@ -396,7 +397,7 @@
         <div class="pc-art">
           <div class="pc-scene">${window.Scenes.render(cardScene(card, destination))}</div>
           <span class="pc-char-shadow" aria-hidden="true"></span>
-          ${characterDollHTML({ variant: "pc", lazy: true })}
+          ${characterDollHTML({ variant: "pc", lazy: true, look: card.look })}
           <div class="pc-location">
             <span class="pc-region">${escapeHTML(destination.region)}</span>
             <span class="pc-rarity">${escapeHTML(rarity.label)}</span>
@@ -588,7 +589,7 @@
       <section class="panel latest-panel" aria-labelledby="latestTitle">
         <div class="latest-art">
           <div class="latest-scene">${window.Scenes.render(cardScene(latest, destination))}</div>
-          ${characterDollHTML({ variant: "latest", lazy: true })}
+          ${characterDollHTML({ variant: "latest", lazy: true, look: latest.look })}
         </div>
         <div class="latest-copy">
           <span class="eyebrow">LATEST POSTCARD</span>

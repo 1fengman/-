@@ -223,3 +223,38 @@ test("呓语语立绘会自动改名，自定义名字后不再自动覆盖", ()
   assert.equal(oldDefault.player.petNameCustomized, false);
   assert.equal(oldDefault.player.petName, "否姐");
 });
+
+test("已寄回的明信片保存立绘和装饰快照，之后换装不会改变", () => {
+  const now = 1_700_000_000_000;
+  const game = createGame(() => 0.4, now);
+  game.player.clovers = 100;
+  game.selectCharacter("yiyuyu", "呓语语", now);
+  game.setDecoration("head", "crown", now);
+  game.setDecorationTransform("head", "crown", { x: 5, y: -3, scale: 1.1 }, now);
+  game.startTrip({ foodId: "riceball" }, now);
+  const arrival = game.finishDueTrip(game.player.trip.returnAt);
+  assert.ok(arrival);
+  assert.equal(arrival.card.look.characterId, "yiyuyu");
+  assert.equal(arrival.card.look.decorations.head, "crown");
+  assert.deepEqual(arrival.card.look.decorationTransforms.head.crown, { x: 5, y: -3, scale: 1.1 });
+
+  game.selectCharacter("default", "否姐", now + 1);
+  game.setDecoration("head", "flower-crown", now + 2);
+  game.setDecorationTransform("head", "flower-crown", { x: 9 }, now + 3);
+  assert.equal(game.player.postcards[0].look.characterId, "yiyuyu");
+  assert.equal(game.player.postcards[0].look.decorations.head, "crown");
+  assert.deepEqual(game.player.postcards[0].look.decorationTransforms.head.crown, { x: 5, y: -3, scale: 1.1 });
+
+  const old = new LocalGame({ config: CONFIG });
+  old.load({
+    version: 4,
+    player: {
+      characterId: "mint",
+      decorations: { head: "crown" },
+      decorationTransforms: { head: { crown: { x: 1, y: 0, scale: 1 } } },
+      postcards: [{ id: "old-card", destinationId: "kyoto", caption: "旧明信片" }]
+    }
+  });
+  assert.equal(old.player.postcards[0].look.characterId, "mint");
+  assert.equal(old.player.postcards[0].look.decorations.head, "crown");
+});

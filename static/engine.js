@@ -10,7 +10,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
 
-  const STORAGE_VERSION = 4;
+  const STORAGE_VERSION = 5;
   const EARTH_RADIUS_KM = 6371;
   const DEFAULT_HOME = { name: "新疆", region: "新疆 · 中国", latitude: 43.8256, longitude: 87.6168 };
   const DEFAULT_PLAYER_NAME = "旅人";
@@ -129,6 +129,20 @@
     return result;
   }
 
+  function normalizeCharacterLook(input, fallback = null) {
+    const source = input && typeof input === "object" ? input : {};
+    const base = fallback && typeof fallback === "object" ? fallback : {};
+    return {
+      characterId: textValue(
+        source.characterId,
+        textValue(base.characterId, DEFAULT_CHARACTER_ID, 40),
+        40
+      ),
+      decorations: normalizeDecorations(source.decorations || base.decorations),
+      decorationTransforms: normalizeDecorationTransforms(source.decorationTransforms || base.decorationTransforms)
+    };
+  }
+
   class LocalGame {
     constructor({ config, random = Math.random } = {}) {
       if (!config) throw new Error("LocalGame 需要 config");
@@ -196,6 +210,15 @@
         createdAt: Number(source.createdAt) || now,
         updatedAt: Number(source.updatedAt) || now
       };
+      const currentLook = normalizeCharacterLook({
+        characterId: this.player.characterId,
+        decorations: this.player.decorations,
+        decorationTransforms: this.player.decorationTransforms
+      });
+      this.player.postcards = this.player.postcards.map((card) => ({
+        ...card,
+        look: normalizeCharacterLook(card.look, currentLook)
+      }));
       return this.player;
     }
 
@@ -476,6 +499,11 @@
         distanceKm,
         homeName: trip.homeName || home.name,
         durationSec,
+        look: normalizeCharacterLook({
+          characterId: player.characterId,
+          decorations: player.decorations,
+          decorationTransforms: player.decorationTransforms
+        }),
         rewards: {
           clovers: trip.rewardClovers,
           souvenirId: souvenir.id,
