@@ -738,7 +738,7 @@
     const selected = Characters.normalizeId(state.player.characterId) === character.id;
     return `
       <button class="character-option${selected ? " is-selected" : ""}" type="button" data-action="pick-character" data-id="${escapeHTML(character.id)}" aria-pressed="${selected}" title="${escapeHTML(character.name)}">
-        <span class="character-option-art"><img src="${escapeHTML(character.image)}" alt="" loading="lazy"></span>
+        <span class="character-option-art"><img src="${escapeHTML(character.image)}" alt=""></span>
         <span class="character-option-name">${escapeHTML(character.name)}</span>
       </button>`;
   }
@@ -750,6 +750,34 @@
         <input type="range" min="${min}" max="${max}" step="${step}" value="${value}" data-decoration-slider="${key}" data-slot="${slot}" aria-label="${label}">
         <output data-decoration-output="${key}" data-slot="${slot}">${formatDecorationValue(key, value)}</output>
       </label>`;
+  }
+
+  function decoSummaryHTML() {
+    const picked = Decorations.summary(state.player.decorations);
+    const character = currentCharacter();
+    return `
+      <span>立绘：${escapeHTML(character.name)}</span>
+      ${picked.length ? picked.map((name) => `<span>${escapeHTML(name)}</span>`).join("") : "<span>清爽默认</span>"}`;
+  }
+
+  function decorateStageCopyHTML() {
+    const picked = Decorations.summary(state.player.decorations);
+    return `
+      <strong>${escapeHTML(petName())}</strong>
+      <span>${picked.length ? `当前搭配：${escapeHTML(picked.join(" · "))}` : "当前是清爽默认，没有额外装饰。"}</span>`;
+  }
+
+  function characterGroupHTML() {
+    return `
+      <section class="panel deco-group character-group" aria-labelledby="characterTitle">
+        <div class="section-head">
+          <h2 id="characterTitle">立绘库</h2>
+          <p>换一套${escapeHTML(petName())}的立绘，小屋、旅行和明信片会一起换。</p>
+        </div>
+        <div class="character-grid" role="group" aria-label="立绘库">
+          ${Characters.CHARACTERS.map(characterChoiceHTML).join("")}
+        </div>
+      </section>`;
   }
 
   function decoAdjustHTML(slot) {
@@ -771,7 +799,7 @@
     if (!group) return "";
     const current = state.player.decorations[slot] || "";
     return `
-      <section class="panel deco-group" aria-labelledby="deco-${slot}-title">
+      <section class="panel deco-group" data-deco-group="${slot}" aria-labelledby="deco-${slot}-title">
         <div class="section-head">
           <h2 id="deco-${slot}-title">${escapeHTML(group.title)}</h2>
           <p>${escapeHTML(group.hint)}</p>
@@ -791,8 +819,6 @@
   }
 
   function renderDecorate() {
-    const picked = Decorations.summary(state.player.decorations);
-    const character = currentCharacter();
     return `
       <div class="decorate-page">
         <header class="page-head">
@@ -801,8 +827,7 @@
             <h1>${escapeHTML(petName())}的立绘装饰</h1>
             <p>给主角挑一套立绘，再换头饰、颈饰和背饰。有装饰时可以拉动滑条微调位置与大小，装饰会自动保存在这台设备上，也会出现在新明信片里。</p>
             <div class="deco-summary" aria-label="当前搭配">
-              <span>立绘：${escapeHTML(character.name)}</span>
-              ${picked.length ? picked.map((name) => `<span>${escapeHTML(name)}</span>`).join("") : "<span>清爽默认</span>"}
+              ${decoSummaryHTML()}
             </div>
           </div>
         </header>
@@ -813,8 +838,7 @@
             </div>
             <div class="decorate-stage-bar">
               <div class="decorate-stage-copy">
-                <strong>${escapeHTML(petName())}</strong>
-                <span>${picked.length ? `当前搭配：${escapeHTML(picked.join(" · "))}` : "当前是清爽默认，没有额外装饰。"}</span>
+                ${decorateStageCopyHTML()}
               </div>
               <div class="decorate-actions">
                 <button class="btn btn-ghost btn-sm" type="button" data-action="reset-decorations">清爽默认</button>
@@ -823,21 +847,89 @@
             </div>
           </section>
           <div class="deco-options">
-            <section class="panel deco-group character-group" aria-labelledby="characterTitle">
-              <div class="section-head">
-                <h2 id="characterTitle">立绘库</h2>
-                <p>换一套${escapeHTML(petName())}的立绘，小屋、旅行和明信片会一起换。</p>
-              </div>
-              <div class="character-grid" role="group" aria-label="立绘库">
-                ${Characters.CHARACTERS.map(characterChoiceHTML).join("")}
-              </div>
-            </section>
+            ${characterGroupHTML()}
             ${decoGroupHTML("head")}
             ${decoGroupHTML("neck")}
             ${decoGroupHTML("back")}
           </div>
         </div>
       </div>`;
+  }
+
+  function refreshDecorateSummary() {
+    const summary = $(".deco-summary");
+    if (summary) summary.innerHTML = decoSummaryHTML();
+    const stageCopy = $(".decorate-stage-copy");
+    if (stageCopy) stageCopy.innerHTML = decorateStageCopyHTML();
+  }
+
+  function refreshDecorationLayer(slot) {
+    const doll = $(".decorate-stage .character-doll");
+    if (!doll) return;
+    const html = Decorations.renderSlot(state.player.decorations, slot, decorationTransformOf(slot));
+    if (slot === "back") {
+      const layer = $(".deco-back", doll);
+      if (layer) layer.innerHTML = html;
+      return;
+    }
+    const container = $(".deco-front", doll);
+    if (!container) return;
+    const existing = $(`.deco-svg--${slot}`, container);
+    if (html) {
+      if (existing) existing.outerHTML = html;
+      else if (slot === "head") container.insertAdjacentHTML("afterbegin", html);
+      else container.insertAdjacentHTML("beforeend", html);
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
+  function refreshDecorationGroup(slot) {
+    const group = $(`[data-deco-group="${slot}"]`);
+    if (!group) return;
+    const current = state.player.decorations[slot] || "";
+    $$(".deco-option", group).forEach((button) => {
+      const selected = button.dataset.id === current;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    const adjust = $(".deco-adjust", group);
+    if (current) {
+      if (adjust) adjust.outerHTML = decoAdjustHTML(slot);
+      else group.insertAdjacentHTML("beforeend", decoAdjustHTML(slot));
+    } else if (adjust) {
+      adjust.remove();
+    }
+  }
+
+  function refreshDecorations(slots) {
+    for (const slot of slots) {
+      refreshDecorationLayer(slot);
+      refreshDecorationGroup(slot);
+    }
+    refreshDecorateSummary();
+  }
+
+  function refreshCharacterUI() {
+    const character = currentCharacter();
+    const img = $(".decorate-stage .doll-img");
+    if (img) {
+      img.src = character.image;
+      img.alt = `${petName()}：${character.alt}`;
+    }
+    const selectedId = Characters.normalizeId(state.player.characterId);
+    $$(".character-option").forEach((button) => {
+      const selected = button.dataset.id === selectedId;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+    });
+    const title = $(".decorate-page h1");
+    if (title) title.textContent = `${petName()}的立绘装饰`;
+    const characterHint = $(".character-group .section-head p");
+    if (characterHint) characterHint.textContent = `换一套${petName()}的立绘，小屋、旅行和明信片会一起换。`;
+    const stagePanel = $(".decorate-stage-panel");
+    if (stagePanel) stagePanel.setAttribute("aria-label", `${petName()}的立绘预览`);
+    refreshDecorateSummary();
   }
 
   /* ---------------------------------------------------------------------- */
@@ -1006,7 +1098,7 @@
   function pickDecoration(slot, id) {
     game.setDecoration(slot, id, now());
     persistGame();
-    renderView();
+    refreshDecorations([slot]);
     Sound.play("tap");
   }
 
@@ -1018,7 +1110,7 @@
       game.setDecoration(slot, item.id, now());
     }
     persistGame();
-    renderView();
+    refreshDecorations(["back", "head", "neck"]);
     Sound.play("dress");
     const picked = Decorations.summary(game.player.decorations);
     toast(picked.length ? `换好了：${picked.join(" · ")}` : "搭配结果刚好是清爽默认。");
@@ -1027,7 +1119,7 @@
   function resetDecorations() {
     game.resetDecorations(now());
     persistGame();
-    renderView();
+    refreshDecorations(["back", "head", "neck"]);
     Sound.play("tap");
     toast("已经换回清爽默认。");
   }
@@ -1037,7 +1129,7 @@
     const character = Characters.byId(next);
     game.selectCharacter(next, character.defaultPetName || Engine.DEFAULT_PET_NAME, now());
     persistGame();
-    renderView();
+    refreshCharacterUI();
     Sound.play("tap");
     toast(`已换上「${character.name}」的立绘。`);
   }
@@ -1047,7 +1139,8 @@
     if (!itemId) return;
     game.resetDecorationTransform(slot, itemId, now());
     persistGame();
-    renderView();
+    refreshDecorationLayer(slot);
+    refreshDecorationGroup(slot);
     Sound.play("tap");
     toast("已经恢复默认位置和大小。");
   }
