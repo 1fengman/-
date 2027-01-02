@@ -82,6 +82,17 @@ function writeLanding() {
     a:hover { transform: translateY(-3px); background: #fffaf0; }
     a strong { display: block; margin-bottom: 5px; font-size: 26px; color: #1f473d; }
     a span { color: #6b7b73; font-size: 13px; line-height: 1.65; }
+    .ios-note {
+      max-width: 620px;
+      margin: 18px auto 0;
+      padding: 12px 16px;
+      border: 1px solid rgba(31, 71, 61, 0.12);
+      border-radius: 16px;
+      color: #61716a;
+      background: rgba(255, 250, 240, 0.8);
+      font: 13px/1.7 ui-sans-serif, system-ui, sans-serif;
+      text-align: left;
+    }
     footer { margin-top: 22px; color: #8a9790; font: 12px/1.7 ui-sans-serif, system-ui, sans-serif; }
     @media (max-width: 640px) { .cards { grid-template-columns: 1fr; } }
   </style>
@@ -94,10 +105,22 @@ function writeLanding() {
     <div class="cards">
       <a href="./desktop/"><strong>电脑版</strong><span>用 Chrome / Edge 打开，也可以安装成桌面 App。</span></a>
       <a href="./mobile/"><strong>手机版</strong><span>用手机浏览器打开，添加到主屏幕使用。</span></a>
-      <a href="https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk" target="_blank" rel="noopener"><strong>Android APK</strong><span>下载后传到 Android 手机安装；iPhone 请用手机版添加到主屏幕。</span></a>
+      <a data-apk-card href="https://github.com/1fengman/-/releases/latest/download/travel-foujie-android.apk" target="_blank" rel="noopener"><strong>Android APK</strong><span>下载后传到 Android 手机安装；iPhone 请用手机版添加到主屏幕。</span></a>
     </div>
+    <p class="ios-note" id="iosInstallNote" hidden>iPhone / iPad 不能安装 APK。请点上面的「手机版」，用 Safari 打开后选择「分享 → 添加到主屏幕」。</p>
     <footer>电脑版、手机版和 Android 安装包是同一套单机玩法，进度只保存在当前设备里。当前版本 v${appVersion}。</footer>
   </main>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || "";
+      var iOS = /iPhone|iPad|iPod/i.test(ua)
+        || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (!iOS) return;
+      document.querySelectorAll("[data-apk-card]").forEach(function (node) { node.remove(); });
+      var note = document.getElementById("iosInstallNote");
+      if (note) note.hidden = false;
+    })();
+  </script>
 </body>
 </html>`;
   fs.writeFileSync(path.join(distDir, "index.html"), html);

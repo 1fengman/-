@@ -13,7 +13,7 @@
 - 源码仓库：<https://github.com/1fengman/->
 - 历史安装包：<https://github.com/1fengman/-/releases>
 
-电脑版用 Chrome / Edge 打开后可以安装成桌面 App；手机版用手机浏览器打开后可以添加到主屏幕；Android 手机也可以直接下载 APK 安装。iPhone 暂时还是用手机版添加到主屏幕。三个入口玩法相同，进度保存在各自的浏览器或 App 里。
+电脑版用 Chrome / Edge 打开后可以安装成桌面 App；手机版用手机浏览器打开后可以添加到主屏幕；Android 手机可以直接下载 APK 安装。**iPhone / iPad 不能安装 APK**，请用 Safari 打开手机版，选择「分享 → 添加到主屏幕」。三个入口玩法相同，进度保存在各自的浏览器或 App 里。
 
 ## 截图
 

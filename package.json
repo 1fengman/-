@@ -1,6 +1,6 @@
 {
   "name": "travel-foujie",
-  "version": "2.4.3",
+  "version": "2.4.4",
   "private": true,
   "description": "旅行否姐单机版：纯静态、离线可用的旅行手账 PWA",
   "scripts": {
